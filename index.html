@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f6fa">
+<meta name="author" content="HuaYuanNET">
+<title>HYDROP · 局域网文件直传</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='700' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./" aria-label="HYDROP">
+    <span class="brand-mark" aria-hidden="true">H</span>
+    <span class="brand-name">HYDROP</span>
+  </a>
+
+  <div class="header-actions">
+    <label class="lang-picker">
+      <span class="sr-only" data-i18n="lang.label">语言</span>
+      <select id="langSelect" data-i18n-aria-label="lang.label" aria-label="语言">
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+        <option value="ar">العربية</option>
+      </select>
+    </label>
+    <a class="github-link" href="https://github.com/HuaYuanNET/HYDROP/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main class="page">
+  <div id="banner" class="banner" hidden></div>
+
+  <section id="pair" class="card">
+    <div class="intro">
+      <h1 data-i18n="intro.title">局域网文件直传</h1>
+      <p data-i18n="intro.sub">两台设备互扫二维码，建立点对点连接</p>
+    </div>
+
+    <div class="meta">
+      <p id="status" class="status" data-i18n="status.hostGenerating">你是发起方，正在生成邀请码…</p>
+      <span id="roleBadge" class="role host" data-i18n="role.host">发起方</span>
+    </div>
+
+    <div class="pair-layout">
+      <section class="qr-panel" aria-labelledby="qrLabel">
+        <div class="step"><span>1</span><h2 id="qrLabel" data-i18n="qr.hostLabel">邀请码 · 发起方</h2></div>
+        <div id="qrFrame" class="qr-frame host">
+          <canvas id="qrCanvas" data-i18n-aria-label="qr.alt" aria-label="配对二维码"></canvas>
+        </div>
+        <p id="qrNote" class="hint" data-i18n="qr.hostNote">让对方扫描此邀请码；对方扫到后会切换为加入方。</p>
+      </section>
+
+      <section class="scan-panel" aria-labelledby="scanLabel">
+        <div class="step"><span>2</span><h2 id="scanLabel" data-i18n="scan.hostLabel">扫描回码 / 邀请码</h2></div>
+        <div id="scanBox" class="scan-box">
+          <p id="scanLead" data-i18n="scan.hostLead">扫描对方的回码。如果对方也打开了页面，也可以扫对方的邀请码，会自动以对方为发起方。</p>
+          <button id="scanBtn" class="primary" type="button" data-i18n="scan.openCamera">打开摄像头</button>
+          <button id="noCameraBtn" class="text-button" type="button" data-i18n="scan.noCamera">没有摄像头？使用手动配对</button>
+        </div>
+        <div id="guestWait" class="scan-box guest" hidden>
+          <p id="guestTitle" data-i18n="guest.readyTitle">回码已生成 · 你是加入方</p>
+          <p id="guestText" class="hint" data-i18n="guest.readyText">请让对方扫描左侧回码。回码只用于本次连接，不要拿它去加入别人。</p>
+          <button id="switchHostInline" class="text-button" type="button" data-i18n="guest.switchHost">双方都变成加入方了？切换为发起方</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section id="transfer" class="card" hidden>
+    <div class="connected">
+      <span class="dot" aria-hidden="true"></span>
+      <strong data-i18n="transfer.connected">已连接</strong>
+      <span data-i18n="transfer.encrypted">点对点加密</span>
+    </div>
+
+    <div id="drop" class="drop">
+      <input id="fileInput" type="file" multiple hidden>
+      <button id="pickBtn" class="primary" type="button" data-i18n="transfer.choose">选择文件</button>
+      <span data-i18n="transfer.drop">或把文件拖到这里</span>
+    </div>
+
+    <ul id="list" class="list"></ul>
+    <p class="hint" data-i18n="transfer.note">接收端会把文件缓存在内存后自动下载；单文件建议小于 1 GB。</p>
+  </section>
+
+  <section class="utility" data-i18n-aria-label="manual.title" aria-label="手动配对">
+    <div id="manualPanel" class="manual-panel" hidden>
+      <h2 class="panel-title" data-i18n="manual.title">手动配对</h2>
+
+      <div id="manualHost">
+        <div class="field">
+          <label for="inviteLink" data-i18n="manual.invite">你的邀请链接</label>
+          <div class="field-row">
+            <textarea id="inviteLink" rows="2" readonly></textarea>
+            <button id="copyInvite" class="ghost" type="button" data-i18n="manual.copy">复制</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="joinOffer" data-i18n="manual.join">对方也打开了页面？粘贴对方的邀请码，加入对方</label>
+          <div class="field-row">
+            <textarea id="joinOffer" rows="2" data-i18n-placeholder="manual.joinPlaceholder" placeholder="粘贴邀请码或链接"></textarea>
+            <button id="joinOfferBtn" class="ghost" type="button" data-i18n="manual.joinBtn">加入对方</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pasteAnswer" data-i18n="manual.answer">对方的回码</label>
+          <div class="field-row">
+            <textarea id="pasteAnswer" rows="2" data-i18n-placeholder="manual.answerPlaceholder" placeholder="粘贴回码或链接"></textarea>
+            <button id="connectBtn" class="primary" type="button" data-i18n="manual.connect">连接</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="manualGuest" hidden>
+        <div class="field">
+          <label for="answerCode" data-i18n="manual.yourAnswer">你的回码</label>
+          <div class="field-row">
+            <textarea id="answerCode" rows="2" readonly></textarea>
+            <button id="copyAnswer" class="ghost" type="button" data-i18n="manual.copy">复制</button>
+          </div>
+        </div>
+        <button id="switchHost" class="text-button" type="button" data-i18n="guest.switchHost">双方都变成加入方了？切换为发起方</button>
+      </div>
+    </div>
+
+    <div id="bottomActions" class="bottom-actions">
+      <button id="manualBtn" class="action" type="button" aria-expanded="false" aria-controls="manualPanel" data-i18n="manual.expand">手动配对</button>
+      <button id="resetBtn" class="action" type="button" data-i18n="actions.reset">重新开始</button>
+    </div>
+  </section>
+</main>
+
+<div id="scanOverlay" class="overlay" hidden>
+  <video id="scanVideo" playsinline muted autoplay></video>
+  <div class="scan-target" aria-hidden="true"></div>
+  <p id="scanTip" class="scan-tip" data-i18n="scan.tip">扫描对方的回码或邀请码</p>
+  <button id="closeScan" class="close" type="button" data-i18n-aria-label="scan.close" aria-label="关闭摄像头">×</button>
+</div>
+
+<script src="./lib/jsQR.js"></script>
+<script src="./lib/qrcode.js"></script>
+<script src="./i18n.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
