@@ -1,5 +1,7 @@
 # HYDROP
 
+[中文](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [العربية](README.ar.md)
+
 HYDROP 是一个纯静态的局域网文件直传工具。两台设备互扫二维码建立 WebRTC 点对点连接，文件在设备之间直接传输，不经过服务器；无后端、无服务器、无需安装。
 
 界面支持 6 种语言：中文、English、Français、Русский、Español、العربية（页头切换；切换即时生效，不重载页面、不断开连接）。
