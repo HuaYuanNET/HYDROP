@@ -1,1 +1,24 @@
-IyDmm7TmlrDml6Xlv5cKCiMjIFVucmVsZWFzZWQKCiMjIyDkv67lpI0KCi0gKirmtYHlvI/kv53lrZjliLDmlofku7blpLnml7bkuI3lho3opobnm5blt7LmnInmlofku7YqKu+8muaOoua1i+WIsOepuuS9jeWQjueri+WNs+WIm+W7uuebruagh+aWh+S7tu+8m+WQjOWQjeaWh+S7tuW3sui+viAxMDAg5Liq5pe26L+U5Zue5a2Y5YKo6ZSZ6K+v77yM6ICM5LiN5piv5omT5byA5bm25oiq5pat5bey5a2Y5Zyo55qEIGDlkI3np7AgKDEwMClgIOaWh+S7tuOAguiHquWKqOe8luWPt+eahOWQjeensOS8muS4uuWQjue8gOWSjOaJqeWxleWQjemihOeVmeWtl+iKgu+8jOS4jeS8muWboCAxNjAg5a2X6IqC5oiq5pat6ICM5YaN5qyh5pKe5ZCN44CCCi0gKirmlofku7blkI3muIXmtJcqKu+8muWinuWKoCBORkMg5b2S5LiA5YyW77yM6L+H5rukIEMxIOaOp+WItuWtl+espuOAgeWPjOWQkeaOp+WItuespu+8iFUrMjAwQuKAkzIwMEbjgIFVKzIwMkHigJMyMDJF44CBVSsyMDYw4oCTMjA2Ru+8ieS4jiBCT03vvIzpgb/lhY3nlKggVSsyMDJFIOS5i+exu+S8qumAoOaJqeWxleWQjeOAggotICoq5rWB5byP5o6l5pS25YWI56Gu6K6k55uu5qCH5paH5Lu25Y+v55SoKirvvJrmjqXmlLbnq6/kvJrnrYnnm67moIfmlofku7bnnJ/mraPmiZPlvIDlkI7lho3lm54gYHJlYWR5YO+8m+aJk+W8gOWksei0peeri+WIu+WbniBgc3RvcmFnZWAg6ZSZ6K+v77yM5LiN5YaN5pS25a6M5pW05Liq5paH5Lu25omN5aSx6LSl44CCCi0gKirlhpnlhaXlpLHotKUv5Y+W5raI5pe25riF55CG5Y2K5oiq5paH5Lu2KirvvJrlj6rliKDpmaTmnKzmrKHmlrDlu7rnmoTmnaHnm67jgIIKLSAqKuWvueerr+Wkp+Wwj+mZkOWItuaPkOekuioq77ya5a+556uv5LulIGB0b29fbGFyZ2VgIOaLkue7neaXtuaYvuekuiLlr7nmlrnorr7lpIfnmoTmjqXmlLbkuIrpmZDmm7TlsI8i77yM5LiN5YaN5aWX55So5pys5py65LiK6ZmQ5pWw5a2X44CCCi0gKirkuoznu7TnoIHoo4XkuI3kuIvphY3lr7nnoIHml7bpmY3nuqcqKu+8mmhvc3Qg5LiOIGd1ZXN0IOS4pOS+p+mDveS4uiBgZHJhd1FyYCDliqDkuoblhZzlupXvvIzmlLnkuLrmj5DnpLoi5pS555So5LiL5pa55omL5Yqo6YWN5a+55aSN5Yi26ZO+5o6lIu+8jOS4jeWGjeaKiuaVtOautemFjeWvueWIpOS4uuWksei0peOAggotICoq54K55Ye75ouW5pS+5Yy65o+Q56S65paH5a2X5peg5Y+N5bqUKirvvJrmi5bmlL7ljLrln5/ku7vmhI/kvY3nva7ngrnlh7vpg73kvJrmiZPlvIDmlofku7bpgInmi6njgIIKLSAqKmAjbz1gIOmTvuaOpeiiq+i/veWKoOWQjue8gO+8iOWmgiBgJnV0bT0uLi5g77yJ5ZCO5peg5rOV5Yqg5YWlKirvvJrmlLnkuLrlpI3nlKggYHBhcnNlU2NhbmAg5oq95Y+W6YWN5a+556CB44CCCi0gKirmiavnoIHmta7lsYLkuIDmiZPlvIDlsLHogZrnhKblhbPpl63mjInpkq4qKu+8jOS4jeetieaRhOWDj+WktOadg+mZkOS4jiBqc1FSIOWKoOi9veOAggotICoqYHByZWZlcnMtcmVkdWNlZC1tb3Rpb25gIOS4iyoq5omL5Yqo6YWN5a+56Z2i5p2/5LiN5YaN5bmz5ruR5rua5Yqo44CCCi0gKiror63oqIDpgInpobnooaXlhYUgYGxhbmdgIOWxnuaApyoq77yM5bGP5bmV6ZiF6K+75Zmo5oyJ5a+55bqU6K+t6KiA5pyX6K+744CCCi0gKirliIbkuqvljaHniYflhYPkv6Hmga8qKu+8mmBvZzppbWFnZWDjgIFgb2c6dXJsYOOAgWB0d2l0dGVyOmltYWdlYOOAgWBjYW5vbmljYWxgIOaUueS4uue7neWvueWcsOWdgO+8jGB0d2l0dGVyOmNhcmRgIOaUueS4uiBgc3VtbWFyeV9sYXJnZV9pbWFnZWDjgIIKCiMjIyDlj5jmm7QKCi0gKirlj5HpgIHnvJPlhrLkvY7msLTkvY0gMSBNQiDihpIgNiBNQioq77ya5Y+R6YCB566h57q/5Zyo5o6S56m65ZCO5pu05b+r57ut5LiK77yM5YeP5bCR562J5b6F77yI6auY5rC05L2N5LuN5Li6IDggTULvvInjgIIKLSAqKlNlcnZpY2UgV29ya2VyIOe8k+WtmOeJiOacrCBgaHlkcm9wLXYxYCDihpIgYGh5ZHJvcC12MmAqKu+8jOW5tuS4lOWPqua4heeQhuS7pSBgaHlkcm9wLWAg5byA5aS055qE57yT5a2Y77yM5LiN5YaN5b2x5ZON5ZCM5LiAIG9yaWdpbiDkuIvlhbblroPpobnnm67nmoQgQ2FjaGVTdG9yYWdl44CCCi0gKirnp7vpmaTmnKrkvb/nlKjnmoTnprvnur/ljZXmlofku7bniYjliIbmlK8qKu+8muWIoOaOiSBgd2luZG93Ll9fSFlEUk9QX09GRkxJTkVfX2Ag5Yik5pat5LiOIGAjanNxci1zcmNgIOWGheW1jCBiYXNlNjQg6KOF6L296Lev5b6E77yI5LuT5bqT6YeM5rKh5pyJ5a+55bqU55qE56a757q/5p6E5bu65Lqn54mp77yJ77yManNRUiDnu5/kuIDku44gYC4vbGliL2pzUVIuanNgIOaMiemcgOWKoOi9ve+8m+ebtOaOpeeUqCBgZmlsZTovL2Ag5omT5byA5pe25LuN57uZ5Ye65Y6f5p2l55qE5o+Q56S644CCCg==
+# 更新日志
+
+## Unreleased
+
+### 修复
+
+- **流式保存到文件夹时不再覆盖已有文件**：探测到空位后立即创建目标文件；同名文件已达 100 个时返回存储错误，而不是打开并截断已存在的 `名称 (100)` 文件。自动编号的名称会为后缀和扩展名预留字节，不会因 160 字节截断而再次撞名。
+- **文件名清洗**：增加 NFC 归一化，过滤 C1 控制字符、双向控制符（U+200B–200F、U+202A–202E、U+2060–206F）与 BOM，避免用 U+202E 之类伪造扩展名。
+- **流式接收先确认目标文件可用**：接收端会等目标文件真正打开后再回 `ready`；打开失败立刻回 `storage` 错误，不再收完整个文件才失败。
+- **写入失败/取消时清理半截文件**：只删除本次新建的条目。
+- **对端大小限制提示**：对端以 `too_large` 拒绝时显示"对方设备的接收上限更小"，不再套用本机上限数字。
+- **二维码装不下配对码时降级**：host 与 guest 两侧都为 `drawQr` 加了兜底，改为提示"改用下方手动配对复制链接"，不再把整段配对判为失败。
+- **点击拖放区提示文字无反应**：拖放区域任意位置点击都会打开文件选择。
+- **`#o=` 链接被追加后缀（如 `&utm=...`）后无法加入**：改为复用 `parseScan` 抽取配对码。
+- **扫码浮层一打开就聚焦关闭按钮**，不等摄像头权限与 jsQR 加载。
+- **`prefers-reduced-motion` 下**手动配对面板不再平滑滚动。
+- **语言选项补充 `lang` 属性**，屏幕阅读器按对应语言朗读。
+- **分享卡片元信息**：`og:image`、`og:url`、`twitter:image`、`canonical` 改为绝对地址，`twitter:card` 改为 `summary_large_image`。
+
+### 变更
+
+- **发送缓冲低水位 1 MB → 6 MB**：发送管线在排空后更快续上，减少等待（高水位仍为 8 MB）。
+- **Service Worker 缓存版本 `hydrop-v1` → `hydrop-v2`**，并且只清理以 `hydrop-` 开头的缓存，不再影响同一 origin 下其它项目的 CacheStorage。
+- **移除未使用的离线单文件版分支**：删掉 `window.__HYDROP_OFFLINE__` 判断与 `#jsqr-src` 内嵌 base64 装载路径（仓库里没有对应的离线构建产物），jsQR 统一从 `./lib/jsQR.js` 按需加载；直接用 `file://` 打开时仍给出原来的提示。

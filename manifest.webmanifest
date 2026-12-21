@@ -1,1 +1,17 @@
-ewogICJuYW1lIjogIkhZRFJPUCDCtyDlsYDln5/nvZHmlofku7bnm7TkvKAiLAogICJzaG9ydF9uYW1lIjogIkhZRFJPUCIsCiAgImRlc2NyaXB0aW9uIjogIue6r+mdmeaAgeOAgeaXoOmcgOacjeWKoeWZqOeahOWxgOWfn+e9keaWh+S7tuebtOS8oOW3peWFt++8muS4pOWPsOiuvuWkh+S6kuaJq+S6jOe7tOegge+8jOmAmui/hyBXZWJSVEMg54K55a+554K55Lyg6L6T5paH5Lu244CCIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmNGY2ZmEiLAogICJ0aGVtZV9jb2xvciI6ICIjMjU2M2ViIiwKICAibGFuZyI6ICJ6aC1DTiIsCiAgImRpciI6ICJhdXRvIiwKICAiaWNvbnMiOiBbCiAgICB7ICJzcmMiOiAiLi9pY29uLTE5Mi5wbmciLCAic2l6ZXMiOiAiMTkyeDE5MiIsICJ0eXBlIjogImltYWdlL3BuZyIsICJwdXJwb3NlIjogImFueSIgfSwKICAgIHsgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsICJzaXplcyI6ICI1MTJ4NTEyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInB1cnBvc2UiOiAiYW55IiB9LAogICAgeyAic3JjIjogIi4vaWNvbi1tYXNrYWJsZS01MTIucG5nIiwgInNpemVzIjogIjUxMng1MTIiLCAidHlwZSI6ICJpbWFnZS9wbmciLCAicHVycG9zZSI6ICJtYXNrYWJsZSIgfQogIF0KfQo=
+{
+  "name": "HYDROP · 局域网文件直传",
+  "short_name": "HYDROP",
+  "description": "纯静态、无需服务器的局域网文件直传工具：两台设备互扫二维码，通过 WebRTC 点对点传输文件。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#2563eb",
+  "lang": "zh-CN",
+  "dir": "auto",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

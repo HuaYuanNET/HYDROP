@@ -1,1 +1,99 @@
-IyBIWURST1AKClvkuK3mloddKFJFQURNRS5tZCkgwrcgW0VuZ2xpc2hdKFJFQURNRS5lbi5tZCkgwrcgW0ZyYW7Dp2Fpc10oUkVBRE1FLmZyLm1kKSDCtyBb0KDRg9GB0YHQutC40LldKFJFQURNRS5ydS5tZCkgwrcgW0VzcGHDsW9sXShSRUFETUUuZXMubWQpIMK3IFvYp9mE2LnYsdio2YrYqV0oUkVBRE1FLmFyLm1kKQoKSFlEUk9QIGVzdCB1biBvdXRpbCBkZSB0cmFuc2ZlcnQgZGUgZmljaGllcnMgZW4gcsOpc2VhdSBsb2NhbCwgZW50acOocmVtZW50IHN0YXRpcXVlIGV0IHNhbnMgc2VydmV1ci4gRGV1eCBhcHBhcmVpbHMgcydhcHBhaXJlbnQgZW4gc2Nhbm5hbnQgZGVzIFFSIGNvZGVzIGV0IHNlIGNvbm5lY3RlbnQgZGlyZWN0ZW1lbnQgdmlhIFdlYlJUQy4gTGVzIGZpY2hpZXJzIG5lIHBhc3NlbnQgamFtYWlzIHBhciB1biBzZXJ2ZXVyLiBBdWN1biBiYWNrZW5kLCBhdWN1biBzZXJ2ZXVyIGRlIHNpZ25hbGlzYXRpb24sIGF1Y3VuZSBpbnN0YWxsYXRpb24uCgpMJ2ludGVyZmFjZSBlc3QgZGlzcG9uaWJsZSBlbiBzaXggbGFuZ3VlcyA6IOS4reaWhywgRW5nbGlzaCwgRnJhbsOnYWlzLCDQoNGD0YHRgdC60LjQuSwgRXNwYcOxb2wsINin2YTYudix2KjZitipIChzw6lsZWN0ZXVyIGRhbnMgbCdlbi10w6p0ZSA7IGxlIGNoYW5nZW1lbnQgcydhcHBsaXF1ZSBpbW3DqWRpYXRlbWVudCwgc2FucyByZWNoYXJnZXIgbGEgcGFnZSBuaSBjb3VwZXIgbGEgY29ubmV4aW9uKS4KCiMjIETDqXBsb2llbWVudAoKRMOpcG9zZXogbGUgY29udGVudSBkZSBjZSBkb3NzaWVyIHN1ciB1biBow6liZXJnZW1lbnQgc3RhdGlxdWUgSFRUUFMgKENsb3VkZmxhcmUgUGFnZXMsIEdpdEh1YiBQYWdlcywgTmV0bGlmeSwgTmdpbngsIHN0b2NrYWdlIG9iamV0LCBldGMuKS4KCkxlcyBkZXV4IGFwcGFyZWlscyBkb2l2ZW50IG91dnJpciAqKmxhIG3Dqm1lIFVSTCoqLiBMYSBwYWdlIGRvaXQgw6p0cmUgYWNjZXNzaWJsZSBkZXB1aXMgbGVzIGRldXggYXBwYXJlaWxzIDsgdW5lIGZvaXMgY29ubmVjdMOpcywgbGVzIGZpY2hpZXJzIHBhc3NlbnQgZGlyZWN0ZW1lbnQgcGFyIFdlYlJUQy4KCiMjIFV0aWxpc2F0aW9uCgoxLiBMJ2jDtHRlIG91dnJlIGxhIHBhZ2UgZXQgYWZmaWNoZSB1bmUgaW52aXRhdGlvbiBibGV1ZSDCqyBJbnZpdGF0aW9uIMK3IEjDtHRlIMK7LgoyLiBMJ2F1dHJlIGFwcGFyZWlsIGxhIHNjYW5uZSBhdmVjIGwnYXBwYXJlaWwgcGhvdG8gZHUgc3lzdMOobWUsIG91dnJlIGxhIG3Dqm1lIHBhZ2UgZXQgYWZmaWNoZSB1bmUgcsOpcG9uc2UgdmVydGUgwqsgUsOpcG9uc2UgwrcgSW52aXTDqSDCuy4KMy4gTCdow7R0ZSB0b3VjaGUgwqsgT3V2cmlyIGxhIGNhbcOpcmEgwrsgZXQgc2Nhbm5lIGxhIHLDqXBvbnNlIGRlIGwnaW52aXTDqS4KNC4gVW5lIGZvaXMgY29ubmVjdMOpLCBjaG9pc2lzc2V6IGRlcyBmaWNoaWVycyA7IGxlIGRlc3RpbmF0YWlyZSBsZXMgdMOpbMOpY2hhcmdlIGF1dG9tYXRpcXVlbWVudC4KCiMjIyBMZXMgZGV1eCBwYWdlcyBzb250IGTDqWrDoCBvdXZlcnRlcwoKTCdhcHBhcmVpbCBkb250IGxlIFFSIGNvZGUgZXN0IHNjYW5uw6kgcmVzdGUgbCdow7R0ZSA6CgotIFNpIEEgc2Nhbm5lIGwnaW52aXRhdGlvbiBkZSBCLCBCIHJlc3RlIGwnaMO0dGUgZXQgQSBwYXNzZSBlbiBpbnZpdMOpIGF2ZWMgdW5lIHLDqXBvbnNlIHZlcnRlLgotIEIgc2Nhbm5lIGVuc3VpdGUgbGEgcsOpcG9uc2UgZGUgQSBwb3VyIHNlIGNvbm5lY3Rlci4KLSBMZSBibGV1IGluZGlxdWUgbCdpbnZpdGF0aW9uIGRlIGwnaMO0dGUsIGxlIHZlcnQgbGEgcsOpcG9uc2UgZGUgbCdpbnZpdMOpIDsgbGEgY2hhcmdlIFFSIGNvbnNlcnZlIGF1c3NpIGxlIHR5cGUgYCNvYCAvIGAjYWAuCi0gU2kgbGVzIGRldXggYXBwYXJlaWxzIHNvbnQgcGFzc8OpcyBlbiBpbnZpdMOpLCBsJ3VuIHBldXQgdG91Y2hlciDCqyBQYXNzZXIgZW4gaMO0dGUgwrsgcG91ciBnw6luw6lyZXIgdW5lIG5vdXZlbGxlIGludml0YXRpb24uCi0gU2FucyBjYW3DqXJhLCB1dGlsaXNleiDCqyBBcHBhaXJhZ2UgbWFudWVsIMK7IDogY29sbGV6IGwnaW52aXRhdGlvbiBkYW5zIMKrIFJlam9pbmRyZSBsJ2F1dHJlIGFwcGFyZWlsIMK7IHBvdXIgZ8OpbsOpcmVyIHVuZSByw6lwb25zZSwgcHVpcyBjb2xsZXotbGEgY2hleiBsJ2jDtHRlLgoKIyMjIFNhbnMgY2Ftw6lyYQoKT3V2cmV6IMKrIEFwcGFpcmFnZSBtYW51ZWwgwrsgOgoKLSBMJ2jDtHRlIGNvcGllIGxlIGxpZW4gZCdpbnZpdGF0aW9uIDsgbCdhdXRyZSBhcHBhcmVpbCBsJ291dnJlIGV0IHJlbnZvaWUgbGEgcsOpcG9uc2UuCi0gTCdow7R0ZSBjb2xsZSBsYSByw6lwb25zZSBkYW5zIMKrIExlIGNvZGUgZGUgcsOpcG9uc2UgZGUgbCdhdXRyZSBhcHBhcmVpbCDCuyBldCBzZSBjb25uZWN0ZS4KLSBTaSBsZXMgZGV1eCBwYWdlcyBzb250IGTDqWrDoCBvdXZlcnRlcywgbCd1biBwZXV0IGNvbGxlciBsJ2ludml0YXRpb24gZGFucyDCqyBSZWpvaW5kcmUgbCdhdXRyZSBhcHBhcmVpbCDCuyA7IGlsIHBhc3NlIGVuIGludml0w6kgZXQgZ8OpbsOocmUgdW5lIHLDqXBvbnNlIDsgbCdow7R0ZSBjb2xsZSBlbnN1aXRlIGNldHRlIHLDqXBvbnNlLgoKQ2UgbW9kZSBmb25jdGlvbm5lIGF1c3NpIGVuIEhUVFAgc2ltcGxlIHN1ciBsZSByw6lzZWF1IGxvY2FsIChjYW3DqXJhIGluZGlzcG9uaWJsZSwgbWFpcyBsJ2FwcGFpcmFnZSBtYW51ZWwgZm9uY3Rpb25uZSkuCgojIyBUcmFuc2ZlcnQKCi0gTGVzIGZpY2hpZXJzIHNvbnQgZW52b3nDqXMgdW4gcGFyIHVuIGV0IGFwcGFyYWlzc2VudCBpbW3DqWRpYXRlbWVudCBkYW5zIGxhIGxpc3RlICjCqyBFbiBhdHRlbnRlIMK7KS4gTGUgbmF2aWdhdGV1ciBwZXV0IGJsb3F1ZXIgbGVzIHTDqWzDqWNoYXJnZW1lbnRzIGF1dG9tYXRpcXVlcyByw6lww6l0w6lzIDsgYXV0b3Jpc2V6LWxlcyBvdSBlbnZveWV6IG1vaW5zIGRlIGZpY2hpZXJzIMOgIGxhIGZvaXMuCi0gUGFyIGTDqWZhdXQsIGxlIGRlc3RpbmF0YWlyZSBnYXJkZSBsZSBmaWNoaWVyIGVuIG3DqW1vaXJlIHB1aXMgbGUgdMOpbMOpY2hhcmdlIMOgIGxhIGZpbiAobGEgbGltaXRlIHBhciBmaWNoaWVyIHMnYWRhcHRlIMOgIGxhIG3DqW1vaXJlIGRlIGwnYXBwYXJlaWwgOiAxIEdvIC8gNTEyIE1vIC8gMjU2IE1vKS4gU3VyIENocm9taXVtIHBvdXIgb3JkaW5hdGV1ciwgwqsgw4ljcmlyZSBkaXJlY3RlbWVudCBkYW5zIHVuIGRvc3NpZXIgwrsgw6ljcml0IGxlcyBtb3JjZWF1eCBhdSBmaWwgZGUgbCdlYXUgc2FucyBvY2N1cGVyIGxhIG3DqW1vaXJlIDsgbGVzIG5vbXMgZW4gZG91YmxlIHNvbnQgbnVtw6lyb3TDqXMgYXV0b21hdGlxdWVtZW50LgotIENoYXF1ZSBmaWNoaWVyIHBldXQgw6p0cmUgYW5udWzDqSBvdSByw6llc3NhecOpIChlbiByw6l1dGlsaXNhbnQgbGUgbcOqbWUgZmljaGllcikgZXQgbGVzIGZpY2hpZXJzIHRlcm1pbsOpcyBwZXV2ZW50IMOqdHJlIGVmZmFjw6lzIDsgbGEgbGlnbmUgZGUgcHJvZ3Jlc3Npb24gaW5kaXF1ZSBsYSB2aXRlc3NlIGV0IGxlIHRlbXBzIHJlc3RhbnQuCi0gTGEgcmVwcmlzZSBhcHLDqHMgaW50ZXJydXB0aW9uIG4nZXN0IHBhcyBwcmlzZSBlbiBjaGFyZ2UuCi0gVW5lIGNvdXB1cmUgYnLDqHZlIGLDqW7DqWZpY2llIGQndW4gZMOpbGFpIGRlIGdyw6JjZSBkJ2Vudmlyb24gNCBzIDsgc2kgbGEgY29ubmV4aW9uIHJldmllbnQsIGxlcyBmaWNoaWVycyBlbiBhdHRlbnRlIHJlcGFydGVudCBzYW5zIG5vdXZlbCBhcHBhaXJhZ2UuIFNpbm9uLCB0b3VjaGV6IMKrIFJlY29tbWVuY2VyIMK7LgotIExlIGRlc3RpbmF0YWlyZSB2w6lyaWZpZSB1bmUgc29tbWUgZGUgY29udHLDtGxlIENSQzMyIMOgIGxhIGZpbiA7IGVuIGNhcyBkJ8OpY2FydCwgbGUgZmljaGllciBlc3QgbWFycXXDqSBlbiDDqWNoZWMgYXZlYyB1biBtZXNzYWdlIGNsYWlyLgotIFLDqXNlYXUgbG9jYWwgdW5pcXVlbWVudCBwYXIgZMOpZmF1dCA6IHBhcyBkZSBTVFVOL1RVUk4uIFVuIGF1dHJlIHLDqXNlYXUsIGwnaXNvbGF0aW9uIEFQIG91IHVuIFZQTiBwZXV2ZW50IGVtcMOqY2hlciBsYSBjb25uZXhpb24gZGlyZWN0ZS4KLSBMYSBjYW3DqXJhIG7DqWNlc3NpdGUgSFRUUFMgb3UgbG9jYWxob3N0IChyZXN0cmljdGlvbiBkdSBuYXZpZ2F0ZXVyKS4KLSBTY2FubmVyIHVuZSBpbnZpdGF0aW9uIGJhc2N1bGUgYXV0b21hdGlxdWVtZW50IGVuIGludml0w6kuCi0gVXRpbGlzZXogdW5lIHZlcnNpb24gcsOpY2VudGUgZGUgQ2hyb21lLCBFZGdlLCBTYWZhcmkgb3UgRmlyZWZveC4KCiMjIEZpY2hpZXJzCgpgYGB0ZXh0CmluZGV4Lmh0bWwKYXBwLmpzCmkxOG4uanMKc3R5bGUuY3NzCnN3LmpzCm1hbmlmZXN0LndlYm1hbmlmZXN0Cmljb24tMTkyLnBuZyAvIGljb24tNTEyLnBuZyAvIGljb24tbWFza2FibGUtNTEyLnBuZwpsaWIvanNRUi5qcwpsaWIvcXJjb2RlLmpzCkxJQ0VOU0VTLwpMSUNFTlNFClRISVJEX1BBUlRZLm1kClJFQURNRS5tZApDSEFOR0VMT0cubWQKYGBgCgojIyBNb2TDqGxlIGRlIHPDqWN1cml0w6kKCi0gTGUgY29kZSBkJ2FwcGFpcmFnZSBmYWl0IG9mZmljZSBkJ2lkZW50aWZpYW50IDogcXVpY29ucXVlIHBvc3PDqGRlIGwnaW52aXRhdGlvbiBvdSBsYSByw6lwb25zZSBwZXV0IGluaXRpZXIgb3UgdGVybWluZXIgdW5lIGNvbm5leGlvbi4gTGEgcGFnZSBuJ2F1dGhlbnRpZmllIHBhcyBsZXMgdXRpbGlzYXRldXJzIDsgbmUgdHJhbnNtZXR0ZXogbGVzIGNvZGVzIHF1J8OgIGRlcyBhcHBhcmVpbHMgZGUgY29uZmlhbmNlLgotIExhIGNvbm5leGlvbiB1dGlsaXNlIGxlIGNoaWZmcmVtZW50IERUTFMgaW50w6lncsOpIMOgIFdlYlJUQyA7IGwnZW1wcmVpbnRlIERUTFMgY29udGVudWUgZGFucyBsZSBjb2RlIGTDqXRlcm1pbmUgbGUgcGFpciBhdXF1ZWwgdm91cyB2b3VzIGNvbm5lY3Rlei4gVW5lIGZvaXMgY29ubmVjdMOpcywgbGVzIGRvbm7DqWVzIHBhc3NlbnQgZGlyZWN0ZW1lbnQgZW50cmUgbGVzIGRldXggYXBwYXJlaWxzLCBzYW5zIHNlcnZldXIuCi0gTGVzIGNvZGVzIGQnYXBwYWlyYWdlIHJlc3RlbnQgZGFucyBsZSBmcmFnbWVudCBkJ1VSTCBldCBuZSBzb250IGphbWFpcyBlbnZvecOpcyBhdSBzZXJ2ZXVyIGQnaMOpYmVyZ2VtZW50LiBFbiByZXZhbmNoZSwgbGVzIGNhbmRpZGF0cyBkZSBGaXJlZm94L1NhZmFyaSBwZXV2ZW50IHLDqXbDqWxlciB2b3RyZSBJUCBsb2NhbGUgOiBwYXJ0YWdlciBsZSBsaWVuIGRhbnMgdW5lIGRpc2N1c3Npb24gcHVibGlxdWUgbCdleHBvc2UgKENocm9tZSBsYSBtYXNxdWUgZGVycmnDqHJlIGRlcyBub21zIG1ETlMpLgotIExlcyBub21zIGRlIGZpY2hpZXJzIHJlw6d1cyBzb250IG5ldHRvecOpcyAoY2FyYWN0w6hyZXMgaW50ZXJkaXRzLCBub21zIHLDqXNlcnbDqXMgZGUgV2luZG93cywgbm9tcyB0cm9wIGxvbmdzKSwgbWFpcyB2w6lyaWZpZXogcXVhbmQgbcOqbWUgYXZhbnQgZCdvdXZyaXIgdW4gZmljaGllciB2ZW5hbnQgZCd1biBpbmNvbm51LgoKIyMgSG9ycyBsaWduZSBldCBQV0EKCi0gQXByw6hzIGxhIHByZW1pw6hyZSB2aXNpdGUgZW4gSFRUUFMsIHVuIFNlcnZpY2UgV29ya2VyIG1ldCBsZXMgcmVzc291cmNlcyBlbiBjYWNoZSA6IGxhIHBhZ2UgcydvdXZyZSBlbmNvcmUgc2FucyByw6lzZWF1IGV0IHBldXQgw6p0cmUgaW5zdGFsbMOpZSBjb21tZSBQV0EuCi0gQXByw6hzIGF2b2lyIG1pcyDDoCBqb3VyIGxlcyByZXNzb3VyY2VzLCBpbmNyw6ltZW50ZXogYFZFUlNJT05gIGRhbnMgYHN3LmpzYCA7IGxlcyBjbGllbnRzIHBhc3Nlcm9udCBhdSBub3V2ZWF1IGNhY2hlIMOgIGxldXIgcHJvY2hhaW5lIHZpc2l0ZS4KCiMjIENvbXBvc2FudHMgdGllcnMKCi0gKipqc1FSIDEuNC4wKiosIEFwYWNoZS0yLjAsIGh0dHBzOi8vZ2l0aHViLmNvbS9jb3ptby9qc1FSCi0gKipxcmNvZGUtZ2VuZXJhdG9yIDIuMC40KiosIE1JVCwgaHR0cHM6Ly9naXRodWIuY29tL2thenVoaWtvYXJhc2UvcXJjb2RlLWdlbmVyYXRvcgoKTGVzIGRldXggYmlibGlvdGjDqHF1ZXMgY29uc2VydmVudCBsZXVyIGxvZ2lxdWUgZCdvcmlnaW5lIDsgZWxsZXMgc29udCBtaW5pZmnDqWVzIGF2ZWMgdGVyc2VyIChjb21tZW50YWlyZXMgcmV0aXLDqXMsIGlkZW50aWZpYW50cyByYWNjb3VyY2lzKSBldCBsZXMgc291cmNlcyBhbW9udCBzb250IGxpw6llcyBjaS1kZXNzdXMuIExlcyBsaWNlbmNlcyBjb21wbMOodGVzIHNvbnQgZGFucyBgTElDRU5TRVMvYC4gUVIgQ29kZSBlc3QgdW5lIG1hcnF1ZSBkw6lwb3PDqWUgZGUgREVOU08gV0FWRSBJTkNPUlBPUkFURUQuCgojIyBMaWNlbmNlCgpMZSBjb2RlIG9yaWdpbmFsIEhZRFJPUCBlc3Qgc291cyBsaWNlbmNlIE1JVC4gQ29weXJpZ2h0IChjKSAyMDI2ICoqSHVhWXVhbk5FVCoqLgoKVm9pciBbYExJQ0VOU0VgXShMSUNFTlNFKS4gTGVzIGNvbXBvc2FudHMgdGllcnMgcmVzdGVudCBzb3VzIGxldXJzIGxpY2VuY2VzIHJlc3BlY3RpdmVzIDsgdm9pciBbYFRISVJEX1BBUlRZLm1kYF0oVEhJUkRfUEFSVFkubWQpIGV0IFtgTElDRU5TRVMvYF0oTElDRU5TRVMvKS4KCkxlIG5vbSBldCBsZSBsb2dvIEhZRFJPUCBuZSBzb250IHBhcyBjb3V2ZXJ0cyBwYXIgbGEgbGljZW5jZSBNSVQgOyBsZXMgZHJvaXRzIHJlc3RlbnQgcsOpc2VydsOpcyDDoCBIdWFZdWFuTkVULgo=
+# HYDROP
+
+[中文](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [العربية](README.ar.md)
+
+HYDROP est un outil de transfert de fichiers en réseau local, entièrement statique et sans serveur. Deux appareils s'appairent en scannant des QR codes et se connectent directement via WebRTC. Les fichiers ne passent jamais par un serveur. Aucun backend, aucun serveur de signalisation, aucune installation.
+
+L'interface est disponible en six langues : 中文, English, Français, Русский, Español, العربية (sélecteur dans l'en-tête ; le changement s'applique immédiatement, sans recharger la page ni couper la connexion).
+
+## Déploiement
+
+Déposez le contenu de ce dossier sur un hébergement statique HTTPS (Cloudflare Pages, GitHub Pages, Netlify, Nginx, stockage objet, etc.).
+
+Les deux appareils doivent ouvrir **la même URL**. La page doit être accessible depuis les deux appareils ; une fois connectés, les fichiers passent directement par WebRTC.
+
+## Utilisation
+
+1. L'hôte ouvre la page et affiche une invitation bleue « Invitation · Hôte ».
+2. L'autre appareil la scanne avec l'appareil photo du système, ouvre la même page et affiche une réponse verte « Réponse · Invité ».
+3. L'hôte touche « Ouvrir la caméra » et scanne la réponse de l'invité.
+4. Une fois connecté, choisissez des fichiers ; le destinataire les télécharge automatiquement.
+
+### Les deux pages sont déjà ouvertes
+
+L'appareil dont le QR code est scanné reste l'hôte :
+
+- Si A scanne l'invitation de B, B reste l'hôte et A passe en invité avec une réponse verte.
+- B scanne ensuite la réponse de A pour se connecter.
+- Le bleu indique l'invitation de l'hôte, le vert la réponse de l'invité ; la charge QR conserve aussi le type `#o` / `#a`.
+- Si les deux appareils sont passés en invité, l'un peut toucher « Passer en hôte » pour générer une nouvelle invitation.
+- Sans caméra, utilisez « Appairage manuel » : collez l'invitation dans « Rejoindre l'autre appareil » pour générer une réponse, puis collez-la chez l'hôte.
+
+### Sans caméra
+
+Ouvrez « Appairage manuel » :
+
+- L'hôte copie le lien d'invitation ; l'autre appareil l'ouvre et renvoie la réponse.
+- L'hôte colle la réponse dans « Le code de réponse de l'autre appareil » et se connecte.
+- Si les deux pages sont déjà ouvertes, l'un peut coller l'invitation dans « Rejoindre l'autre appareil » ; il passe en invité et génère une réponse ; l'hôte colle ensuite cette réponse.
+
+Ce mode fonctionne aussi en HTTP simple sur le réseau local (caméra indisponible, mais l'appairage manuel fonctionne).
+
+## Transfert
+
+- Les fichiers sont envoyés un par un et apparaissent immédiatement dans la liste (« En attente »). Le navigateur peut bloquer les téléchargements automatiques répétés ; autorisez-les ou envoyez moins de fichiers à la fois.
+- Par défaut, le destinataire garde le fichier en mémoire puis le télécharge à la fin (la limite par fichier s'adapte à la mémoire de l'appareil : 1 Go / 512 Mo / 256 Mo). Sur Chromium pour ordinateur, « Écrire directement dans un dossier » écrit les morceaux au fil de l'eau sans occuper la mémoire ; les noms en double sont numérotés automatiquement.
+- Chaque fichier peut être annulé ou réessayé (en réutilisant le même fichier) et les fichiers terminés peuvent être effacés ; la ligne de progression indique la vitesse et le temps restant.
+- La reprise après interruption n'est pas prise en charge.
+- Une coupure brève bénéficie d'un délai de grâce d'environ 4 s ; si la connexion revient, les fichiers en attente repartent sans nouvel appairage. Sinon, touchez « Recommencer ».
+- Le destinataire vérifie une somme de contrôle CRC32 à la fin ; en cas d'écart, le fichier est marqué en échec avec un message clair.
+- Réseau local uniquement par défaut : pas de STUN/TURN. Un autre réseau, l'isolation AP ou un VPN peuvent empêcher la connexion directe.
+- La caméra nécessite HTTPS ou localhost (restriction du navigateur).
+- Scanner une invitation bascule automatiquement en invité.
+- Utilisez une version récente de Chrome, Edge, Safari ou Firefox.
+
+## Fichiers
+
+```text
+index.html
+app.js
+i18n.js
+style.css
+sw.js
+manifest.webmanifest
+icon-192.png / icon-512.png / icon-maskable-512.png
+lib/jsQR.js
+lib/qrcode.js
+LICENSES/
+LICENSE
+THIRD_PARTY.md
+README.md
+CHANGELOG.md
+```
+
+## Modèle de sécurité
+
+- Le code d'appairage fait office d'identifiant : quiconque possède l'invitation ou la réponse peut initier ou terminer une connexion. La page n'authentifie pas les utilisateurs ; ne transmettez les codes qu'à des appareils de confiance.
+- La connexion utilise le chiffrement DTLS intégré à WebRTC ; l'empreinte DTLS contenue dans le code détermine le pair auquel vous vous connectez. Une fois connectés, les données passent directement entre les deux appareils, sans serveur.
+- Les codes d'appairage restent dans le fragment d'URL et ne sont jamais envoyés au serveur d'hébergement. En revanche, les candidats de Firefox/Safari peuvent révéler votre IP locale : partager le lien dans une discussion publique l'expose (Chrome la masque derrière des noms mDNS).
+- Les noms de fichiers reçus sont nettoyés (caractères interdits, noms réservés de Windows, noms trop longs), mais vérifiez quand même avant d'ouvrir un fichier venant d'un inconnu.
+
+## Hors ligne et PWA
+
+- Après la première visite en HTTPS, un Service Worker met les ressources en cache : la page s'ouvre encore sans réseau et peut être installée comme PWA.
+- Après avoir mis à jour les ressources, incrémentez `VERSION` dans `sw.js` ; les clients passeront au nouveau cache à leur prochaine visite.
+
+## Composants tiers
+
+- **jsQR 1.4.0**, Apache-2.0, https://github.com/cozmo/jsQR
+- **qrcode-generator 2.0.4**, MIT, https://github.com/kazuhikoarase/qrcode-generator
+
+Les deux bibliothèques conservent leur logique d'origine ; elles sont minifiées avec terser (commentaires retirés, identifiants raccourcis) et les sources amont sont liées ci-dessus. Les licences complètes sont dans `LICENSES/`. QR Code est une marque déposée de DENSO WAVE INCORPORATED.
+
+## Licence
+
+Le code original HYDROP est sous licence MIT. Copyright (c) 2026 **HuaYuanNET**.
+
+Voir [`LICENSE`](LICENSE). Les composants tiers restent sous leurs licences respectives ; voir [`THIRD_PARTY.md`](THIRD_PARTY.md) et [`LICENSES/`](LICENSES/).
+
+Le nom et le logo HYDROP ne sont pas couverts par la licence MIT ; les droits restent réservés à HuaYuanNET.

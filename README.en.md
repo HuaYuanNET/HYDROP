@@ -1,1 +1,99 @@
-IyBIWURST1AKClvkuK3mloddKFJFQURNRS5tZCkgwrcgW0VuZ2xpc2hdKFJFQURNRS5lbi5tZCkgwrcgW0ZyYW7Dp2Fpc10oUkVBRE1FLmZyLm1kKSDCtyBb0KDRg9GB0YHQutC40LldKFJFQURNRS5ydS5tZCkgwrcgW0VzcGHDsW9sXShSRUFETUUuZXMubWQpIMK3IFvYp9mE2LnYsdio2YrYqV0oUkVBRE1FLmFyLm1kKQoKSFlEUk9QIGlzIGEgZnVsbHkgc3RhdGljLCBzZXJ2ZXJsZXNzIExBTiBmaWxlLXRyYW5zZmVyIHRvb2wuIFR3byBkZXZpY2VzIHBhaXIgYnkgc2Nhbm5pbmcgUVIgY29kZXMgYW5kIGNvbm5lY3QgZGlyZWN0bHkgb3ZlciBXZWJSVEMuIEZpbGVzIHRyYXZlbCBiZXR3ZWVuIHRoZSBkZXZpY2VzIGFuZCBuZXZlciBwYXNzIHRocm91Z2ggYSBzZXJ2ZXIuIE5vIGJhY2tlbmQsIG5vIHNpZ25hbGluZyBzZXJ2ZXIsIG5vIGluc3RhbGxhdGlvbi4KClRoZSBVSSBzdXBwb3J0cyBzaXggbGFuZ3VhZ2VzOiDkuK3mlocsIEVuZ2xpc2gsIEZyYW7Dp2Fpcywg0KDRg9GB0YHQutC40LksIEVzcGHDsW9sLCDYp9mE2LnYsdio2YrYqSAoc3dpdGNoIGluIHRoZSBoZWFkZXI7IGl0IGFwcGxpZXMgaW5zdGFudGx5IHdpdGhvdXQgcmVsb2FkaW5nIG9yIGRyb3BwaW5nIHRoZSBjb25uZWN0aW9uKS4KCiMjIERlcGxveQoKVXBsb2FkIHRoZSBjb250ZW50cyBvZiB0aGlzIGRpcmVjdG9yeSB0byBhbnkgSFRUUFMgc3RhdGljIGhvc3QgKENsb3VkZmxhcmUgUGFnZXMsIEdpdEh1YiBQYWdlcywgTmV0bGlmeSwgTmdpbngsIG9iamVjdCBzdG9yYWdlLCBldGMuKS4KCkJvdGggZGV2aWNlcyBtdXN0IG9wZW4gKip0aGUgc2FtZSBwYWdlIFVSTCoqLiBUaGUgcGFnZSBpdHNlbGYgbXVzdCBiZSByZWFjaGFibGUgZnJvbSBib3RoIGRldmljZXM7IG9uY2UgY29ubmVjdGVkLCBmaWxlcyB0cmF2ZWwgZGlyZWN0bHkgb3ZlciBXZWJSVEMuCgojIyBVc2FnZQoKMS4gVGhlIGhvc3Qgb3BlbnMgdGhlIHBhZ2UgYW5kIHNob3dzIGEgYmx1ZSAiSW52aXRlIMK3IEhvc3QiIFFSIGNvZGUuCjIuIFRoZSBvdGhlciBkZXZpY2Ugc2NhbnMgaXQgd2l0aCB0aGUgc3lzdGVtIGNhbWVyYSwgb3BlbnMgdGhlIHNhbWUgcGFnZSwgYW5kIHNob3dzIGEgZ3JlZW4gIkFuc3dlciDCtyBHdWVzdCIgUVIgY29kZS4KMy4gVGhlIGhvc3QgdGFwcyAiT3BlbiBjYW1lcmEiIGFuZCBzY2FucyB0aGUgZ3Vlc3QncyBhbnN3ZXIgY29kZS4KNC4gT25jZSBjb25uZWN0ZWQsIGNob29zZSBmaWxlczsgdGhlIHJlY2VpdmVyIGRvd25sb2FkcyB0aGVtIGF1dG9tYXRpY2FsbHkuCgojIyMgQm90aCBkZXZpY2VzIGFscmVhZHkgaGF2ZSB0aGUgcGFnZSBvcGVuCgpUaGUgZGV2aWNlIHdob3NlIFFSIGNvZGUgaXMgc2Nhbm5lZCByZW1haW5zIHRoZSBob3N0OgoKLSBJZiBBIHNjYW5zIEIncyBpbnZpdGUsIEIgc3RheXMgdGhlIGhvc3QgYW5kIEEgc3dpdGNoZXMgdG8gZ3Vlc3Qgd2l0aCBhIGdyZWVuIGFuc3dlciBjb2RlLgotIEIgdGhlbiBzY2FucyBBJ3MgYW5zd2VyIGNvZGUgdG8gY29ubmVjdC4KLSBCbHVlIGlzIHVzZWQgZm9yIHRoZSBob3N0IGludml0ZSBhbmQgZ3JlZW4gZm9yIHRoZSBndWVzdCBhbnN3ZXI7IHRoZSBRUiBwYXlsb2FkIGFsc28ga2VlcHMgdGhlIGAjb2AgLyBgI2FgIHR5cGUuCi0gSWYgYm90aCBkZXZpY2VzIGFjY2lkZW50YWxseSBzd2l0Y2ggdG8gZ3Vlc3QsIGVpdGhlciBvbmUgY2FuIHRhcCAiU3dpdGNoIHRvIGhvc3QiIHRvIGdlbmVyYXRlIGEgbmV3IGludml0ZSBhbmQgcmV0cnkuCi0gV2l0aG91dCBhIGNhbWVyYSwgdXNlICJNYW51YWwgcGFpcmluZyI6IHBhc3RlIHRoZSBvdGhlciBkZXZpY2UncyBpbnZpdGUgaW50byAiSm9pbiB0aGUgb3RoZXIgc2lkZSIgdG8gZ2VuZXJhdGUgYW4gYW5zd2VyLCB0aGVuIHBhc3RlIHRoZSBhbnN3ZXIgb24gdGhlIGhvc3QuCgojIyMgTm8gY2FtZXJhCgpPcGVuICJNYW51YWwgcGFpcmluZyI6CgotIFRoZSBob3N0IGNvcGllcyB0aGUgaW52aXRlIGxpbmsgdG8gdGhlIG90aGVyIGRldmljZTsgdGhlIG90aGVyIGRldmljZSBvcGVucyBpdCBhbmQgY29waWVzIHRoZSBhbnN3ZXIgYmFjay4KLSBUaGUgaG9zdCBwYXN0ZXMgdGhlIGFuc3dlciBpbnRvICJPdGhlciBkZXZpY2UncyBhbnN3ZXIiIGFuZCBjb25uZWN0cy4KLSBJZiBib3RoIGRldmljZXMgYWxyZWFkeSBoYXZlIHRoZSBwYWdlIG9wZW4sIGVpdGhlciBzaWRlIGNhbiBwYXN0ZSB0aGUgb3RoZXIncyBpbnZpdGUgaW50byAiSm9pbiB0aGUgb3RoZXIgc2lkZSI7IGl0IHN3aXRjaGVzIHRvIGd1ZXN0IGFuZCBnZW5lcmF0ZXMgYW4gYW5zd2VyLCB0aGVuIHRoZSBob3N0IHBhc3RlcyB0aGF0IGFuc3dlci4KClRoaXMgcGF0aCBhbHNvIHdvcmtzIG9uIHBsYWluIEhUVFAgTEFOIHBhZ2VzLCB3aGVyZSB0aGUgY2FtZXJhIGlzIHVuYXZhaWxhYmxlIGJ1dCBtYW51YWwgcGFpcmluZyBzdGlsbCB3b3Jrcy4KCiMjIFRyYW5zZmVyIG5vdGVzCgotIE11bHRpcGxlIGZpbGVzIGFyZSBxdWV1ZWQgYW5kIHNlbnQgb25lIGJ5IG9uZTsgdGhleSBhcHBlYXIgaW4gdGhlIGxpc3QgaW1tZWRpYXRlbHkgKOKAnFF1ZXVlZOKAnSkuIEJyb3dzZXJzIG1heSBibG9jayByZXBlYXRlZCBhdXRvbWF0aWMgZG93bmxvYWRzOyBhbGxvdyBkb3dubG9hZHMgb3Igc2VuZCBmZXdlciBmaWxlcyBhdCBhIHRpbWUuCi0gQnkgZGVmYXVsdCB0aGUgcmVjZWl2ZXIgYnVmZmVycyBhIGZpbGUgaW4gbWVtb3J5IGFuZCBkb3dubG9hZHMgaXQgd2hlbiBjb21wbGV0ZSAodGhlIHBlci1maWxlIGxpbWl0IGFkYXB0cyB0byBkZXZpY2UgbWVtb3J5OiAxIEdCIC8gNTEyIE1CIC8gMjU2IE1CKS4gT24gZGVza3RvcCBDaHJvbWl1bSwgcGljayDigJxTdHJlYW0gdG8gYSBmb2xkZXLigJ0gdG8gd3JpdGUgY2h1bmtzIHN0cmFpZ2h0IHRvIGRpc2sgaW5zdGVhZCBvZiBmaWxsaW5nIG1lbW9yeTsgZHVwbGljYXRlIG5hbWVzIGFyZSBudW1iZXJlZCBhdXRvbWF0aWNhbGx5LgotIEVhY2ggaXRlbSBjYW4gYmUgY2FuY2VsbGVkIG9yIHJldHJpZWQgKHJldXNpbmcgdGhlIHNhbWUgZmlsZSkgYW5kIGZpbmlzaGVkIGl0ZW1zIGNhbiBiZSBjbGVhcmVkOyB0aGUgcHJvZ3Jlc3MgbGluZSBzaG93cyBzcGVlZCBhbmQgRVRBLgotIEludGVycnVwdGVkIHRyYW5zZmVycyBjYW5ub3QgYmUgcmVzdW1lZC4KLSBBIHNob3J0IGNvbm5lY3Rpb24gZHJvcCBnZXRzIGEgfjQgcyBncmFjZSBwZXJpb2Q7IGlmIGl0IHJlY292ZXJzLCBxdWV1ZWQgZmlsZXMgY29udGludWUgd2l0aG91dCBwYWlyaW5nIGFnYWluLiBJZiBpdCBmYWlscywgdGFwIOKAnFN0YXJ0IG92ZXLigJ0uCi0gVGhlIHJlY2VpdmVyIHZlcmlmaWVzIGEgQ1JDMzIgY2hlY2tzdW0gYXQgdGhlIGVuZDsgYSBtaXNtYXRjaCBmYWlscyB0aGUgaXRlbSB3aXRoIGEgY2xlYXIgbWVzc2FnZS4KLSBMQU4tb25seSBieSBkZWZhdWx0OiBubyBTVFVOL1RVUk4uIERpZmZlcmVudCBuZXR3b3JrcywgQVAgaXNvbGF0aW9uLCBvciBWUE5zIG1heSBwcmV2ZW50IGEgZGlyZWN0IGNvbm5lY3Rpb24uCi0gQ2FtZXJhIHNjYW5uaW5nIHJlcXVpcmVzIEhUVFBTIG9yIGxvY2FsaG9zdDsgdGhpcyBpcyBhIGJyb3dzZXIgc2VjdXJpdHkgcmVzdHJpY3Rpb24uCi0gU2Nhbm5pbmcgYW4gaW52aXRlIGF1dG9tYXRpY2FsbHkgc3dpdGNoZXMgdGhlIHNjYW5uZXIgdG8gZ3Vlc3QgaW5zdGVhZCBvZiB0cmVhdGluZyBpdCBhcyBhbiBlcnJvci4KLSBBIHJlY2VudCBDaHJvbWUsIEVkZ2UsIFNhZmFyaSwgb3IgRmlyZWZveCBpcyByZWNvbW1lbmRlZC4KCiMjIEZpbGVzCgpgYGB0ZXh0CmluZGV4Lmh0bWwKYXBwLmpzCmkxOG4uanMKc3R5bGUuY3NzCnN3LmpzCm1hbmlmZXN0LndlYm1hbmlmZXN0Cmljb24tMTkyLnBuZyAvIGljb24tNTEyLnBuZyAvIGljb24tbWFza2FibGUtNTEyLnBuZwpsaWIvanNRUi5qcwpsaWIvcXJjb2RlLmpzCkxJQ0VOU0VTLwpMSUNFTlNFClRISVJEX1BBUlRZLm1kClJFQURNRS5tZApDSEFOR0VMT0cubWQKYGBgCgojIyBTZWN1cml0eSBtb2RlbAoKLSBUaGUgcGFpcmluZyBjb2RlIGlzIHRoZSBjcmVkZW50aWFsOiBhbnlvbmUgd2hvIGhhcyB0aGUgaW52aXRlIG9yIGFuc3dlciBjYW4gc3RhcnQgb3IgY29tcGxldGUgYSBjb25uZWN0aW9uLiBUaGVyZSBpcyBubyB1c2VyIGF1dGhlbnRpY2F0aW9uLCBzbyBvbmx5IGhhbmQgY29kZXMgdG8gZGV2aWNlcyB5b3UgdHJ1c3QuCi0gQ29ubmVjdGlvbnMgdXNlIFdlYlJUQydzIGJ1aWx0LWluIERUTFMgZW5jcnlwdGlvbjsgdGhlIERUTFMgZmluZ2VycHJpbnQgaW5zaWRlIHRoZSBjb2RlIHBpbnMgd2hpY2ggcGVlciB5b3UgYXJlIHRhbGtpbmcgdG8uIEFmdGVyIGNvbm5lY3RpbmcsIGRhdGEgZmxvd3MgZGlyZWN0bHkgYmV0d2VlbiB0aGUgdHdvIGRldmljZXMgYW5kIG5ldmVyIHRocm91Z2ggYSBzZXJ2ZXIuCi0gUGFpcmluZyBjb2RlcyBsaXZlIGluIHRoZSBVUkwgZnJhZ21lbnQgYW5kIGFyZSBuZXZlciBzZW50IHRvIHRoZSBob3N0aW5nIHNlcnZlci4gSG93ZXZlciwgRmlyZWZveC9TYWZhcmkgY2FuZGlkYXRlcyBtYXkgcmV2ZWFsIHlvdXIgTEFOIElQLCBzbyBzaGFyaW5nIHRoZSBsaW5rIGluIGEgcHVibGljIGNoYXQgbGVha3MgaXQgKENocm9tZSBoaWRlcyBpdCBiZWhpbmQgbUROUyBuYW1lcykuCi0gSW5jb21pbmcgZmlsZSBuYW1lcyBhcmUgc2FuaXRpemVkIChpbGxlZ2FsIGNoYXJhY3RlcnMsIFdpbmRvd3MgcmVzZXJ2ZWQgbmFtZXMsIG92ZXItbG9uZyBuYW1lcyksIGJ1dCBzdGlsbCBkZWNpZGUgZm9yIHlvdXJzZWxmIHdoZXRoZXIgdG8gb3BlbiBhIGZpbGUgZnJvbSBhIHN0cmFuZ2VyLgoKIyMgT2ZmbGluZSBhbmQgUFdBCgotIEFmdGVyIHRoZSBmaXJzdCBIVFRQUyB2aXNpdCwgYSBTZXJ2aWNlIFdvcmtlciBjYWNoZXMgdGhlIGFzc2V0cyBzbyB0aGUgcGFnZSBzdGlsbCBvcGVucyB3aXRob3V0IG5ldHdvcms7IGl0IGNhbiBhbHNvIGJlIGluc3RhbGxlZCBhcyBhIFBXQS4KLSBBZnRlciB1cGRhdGluZyB0aGUgcGFnZSBhc3NldHMsIGJ1bXAgYFZFUlNJT05gIGluIGBzdy5qc2A7IGNsaWVudHMgc3dpdGNoIHRvIHRoZSBuZXcgY2FjaGUgb24gdGhlaXIgbmV4dCB2aXNpdC4KCiMjIFRoaXJkLXBhcnR5IGNvbXBvbmVudHMKCi0gKipqc1FSIDEuNC4wKiosIEFwYWNoZS0yLjAsIGh0dHBzOi8vZ2l0aHViLmNvbS9jb3ptby9qc1FSCi0gKipxcmNvZGUtZ2VuZXJhdG9yIDIuMC40KiosIE1JVCwgaHR0cHM6Ly9naXRodWIuY29tL2thenVoaWtvYXJhc2UvcXJjb2RlLWdlbmVyYXRvcgoKQm90aCBsaWJyYXJpZXMga2VlcCB0aGVpciBvcmlnaW5hbCBsb2dpYzsgdGhleSBhcmUgbWluaWZpZWQgd2l0aCB0ZXJzZXIgKGNvbW1lbnRzIHN0cmlwcGVkLCBpZGVudGlmaWVycyBtYW5nbGVkKSBhbmQgdGhlIHVwc3RyZWFtIHNvdXJjZXMgYXJlIGxpbmtlZCBhYm92ZS4gRnVsbCBsaWNlbnNlIHRleHRzIGFyZSBpbiBgTElDRU5TRVMvYC4gUVIgQ29kZSBpcyBhIHJlZ2lzdGVyZWQgdHJhZGVtYXJrIG9mIERFTlNPIFdBVkUgSU5DT1JQT1JBVEVELgoKIyMgTGljZW5zZQoKT3JpZ2luYWwgSFlEUk9QIGNvZGUgaXMgbGljZW5zZWQgdW5kZXIgdGhlIE1JVCBMaWNlbnNlLiBDb3B5cmlnaHQgKGMpIDIwMjYgKipIdWFZdWFuTkVUKiouCgpTZWUgW2BMSUNFTlNFYF0oTElDRU5TRSkgZm9yIHRoZSBmdWxsIHRleHQuIFRoaXJkLXBhcnR5IGNvbXBvbmVudHMgcmVtYWluIHVuZGVyIHRoZWlyIG93biBsaWNlbnNlczsgc2VlIFtgVEhJUkRfUEFSVFkubWRgXShUSElSRF9QQVJUWS5tZCkgYW5kIFtgTElDRU5TRVMvYF0oTElDRU5TRVMvKS4KClRoZSBIWURST1AgbmFtZSBhbmQgbG9nbyBhcmUgbm90IGNvdmVyZWQgYnkgdGhlIE1JVCBsaWNlbnNlOyBhbGwgcmlnaHRzIGFyZSByZXNlcnZlZCBieSBIdWFZdWFuTkVULgo=
+# HYDROP
+
+[中文](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [العربية](README.ar.md)
+
+HYDROP is a fully static, serverless LAN file-transfer tool. Two devices pair by scanning QR codes and connect directly over WebRTC. Files travel between the devices and never pass through a server. No backend, no signaling server, no installation.
+
+The UI supports six languages: 中文, English, Français, Русский, Español, العربية (switch in the header; it applies instantly without reloading or dropping the connection).
+
+## Deploy
+
+Upload the contents of this directory to any HTTPS static host (Cloudflare Pages, GitHub Pages, Netlify, Nginx, object storage, etc.).
+
+Both devices must open **the same page URL**. The page itself must be reachable from both devices; once connected, files travel directly over WebRTC.
+
+## Usage
+
+1. The host opens the page and shows a blue "Invite · Host" QR code.
+2. The other device scans it with the system camera, opens the same page, and shows a green "Answer · Guest" QR code.
+3. The host taps "Open camera" and scans the guest's answer code.
+4. Once connected, choose files; the receiver downloads them automatically.
+
+### Both devices already have the page open
+
+The device whose QR code is scanned remains the host:
+
+- If A scans B's invite, B stays the host and A switches to guest with a green answer code.
+- B then scans A's answer code to connect.
+- Blue is used for the host invite and green for the guest answer; the QR payload also keeps the `#o` / `#a` type.
+- If both devices accidentally switch to guest, either one can tap "Switch to host" to generate a new invite and retry.
+- Without a camera, use "Manual pairing": paste the other device's invite into "Join the other side" to generate an answer, then paste the answer on the host.
+
+### No camera
+
+Open "Manual pairing":
+
+- The host copies the invite link to the other device; the other device opens it and copies the answer back.
+- The host pastes the answer into "Other device's answer" and connects.
+- If both devices already have the page open, either side can paste the other's invite into "Join the other side"; it switches to guest and generates an answer, then the host pastes that answer.
+
+This path also works on plain HTTP LAN pages, where the camera is unavailable but manual pairing still works.
+
+## Transfer notes
+
+- Multiple files are queued and sent one by one; they appear in the list immediately (“Queued”). Browsers may block repeated automatic downloads; allow downloads or send fewer files at a time.
+- By default the receiver buffers a file in memory and downloads it when complete (the per-file limit adapts to device memory: 1 GB / 512 MB / 256 MB). On desktop Chromium, pick “Stream to a folder” to write chunks straight to disk instead of filling memory; duplicate names are numbered automatically.
+- Each item can be cancelled or retried (reusing the same file) and finished items can be cleared; the progress line shows speed and ETA.
+- Interrupted transfers cannot be resumed.
+- A short connection drop gets a ~4 s grace period; if it recovers, queued files continue without pairing again. If it fails, tap “Start over”.
+- The receiver verifies a CRC32 checksum at the end; a mismatch fails the item with a clear message.
+- LAN-only by default: no STUN/TURN. Different networks, AP isolation, or VPNs may prevent a direct connection.
+- Camera scanning requires HTTPS or localhost; this is a browser security restriction.
+- Scanning an invite automatically switches the scanner to guest instead of treating it as an error.
+- A recent Chrome, Edge, Safari, or Firefox is recommended.
+
+## Files
+
+```text
+index.html
+app.js
+i18n.js
+style.css
+sw.js
+manifest.webmanifest
+icon-192.png / icon-512.png / icon-maskable-512.png
+lib/jsQR.js
+lib/qrcode.js
+LICENSES/
+LICENSE
+THIRD_PARTY.md
+README.md
+CHANGELOG.md
+```
+
+## Security model
+
+- The pairing code is the credential: anyone who has the invite or answer can start or complete a connection. There is no user authentication, so only hand codes to devices you trust.
+- Connections use WebRTC's built-in DTLS encryption; the DTLS fingerprint inside the code pins which peer you are talking to. After connecting, data flows directly between the two devices and never through a server.
+- Pairing codes live in the URL fragment and are never sent to the hosting server. However, Firefox/Safari candidates may reveal your LAN IP, so sharing the link in a public chat leaks it (Chrome hides it behind mDNS names).
+- Incoming file names are sanitized (illegal characters, Windows reserved names, over-long names), but still decide for yourself whether to open a file from a stranger.
+
+## Offline and PWA
+
+- After the first HTTPS visit, a Service Worker caches the assets so the page still opens without network; it can also be installed as a PWA.
+- After updating the page assets, bump `VERSION` in `sw.js`; clients switch to the new cache on their next visit.
+
+## Third-party components
+
+- **jsQR 1.4.0**, Apache-2.0, https://github.com/cozmo/jsQR
+- **qrcode-generator 2.0.4**, MIT, https://github.com/kazuhikoarase/qrcode-generator
+
+Both libraries keep their original logic; they are minified with terser (comments stripped, identifiers mangled) and the upstream sources are linked above. Full license texts are in `LICENSES/`. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+
+## License
+
+Original HYDROP code is licensed under the MIT License. Copyright (c) 2026 **HuaYuanNET**.
+
+See [`LICENSE`](LICENSE) for the full text. Third-party components remain under their own licenses; see [`THIRD_PARTY.md`](THIRD_PARTY.md) and [`LICENSES/`](LICENSES/).
+
+The HYDROP name and logo are not covered by the MIT license; all rights are reserved by HuaYuanNET.
