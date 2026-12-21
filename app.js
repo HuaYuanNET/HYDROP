@@ -1,6 +1,60 @@
 (function () {
   'use strict';
 
+  /* HYDROP 应用主体（单文件、无构建、file:// 可用的离线版也直接内联它）
+   *
+   *  0  常量                 9  控制消息
+   *  1  DOM 引用             10 接收（内存 / 流式落盘 + CRC32）
+   *  2  运行状态             11 发送（队列 / 取消 / 重试）
+   *  3  启动                 12 文件列表 UI
+   *  4  语言（就地切换）      13 接收文件夹（File System Access）
+   *  5  小工具               14 二维码 / ICE
+   *  6  界面文本状态         15 配对码编解码（精简 SDP + 解压上限）
+   *  7  连接建立             16 摄像头扫码（BarcodeDetector / jsQR 懒加载）
+   *  8  通道生命周期 / 恢复   17 事件绑定
+   */
+
+  /* =====================================================================
+   * 0. 常量
+   * ===================================================================== */
+
+  var MB = 1024 * 1024;
+  var CHUNK = 64 * 1024;          // 单个数据通道消息
+  var READ = 2 * MB;             // 每次从 File 读取的切片
+  var HIGH = 8 * MB;             // 发送缓冲高水位
+  var LOW = 1 * MB;              // bufferedamountlow 阈值
+  var CODE_MAX_CHARS = 20000;    // 配对码长度上限
+  var SDP_MAX_BYTES = 64 * 1024; // 解压后 SDP 上限
+  var MAX_FILE = decideMaxFile();
+  var STALL_GRACE = 4000;        // disconnected 宽限时间
+  var QR_REDRAW_DELAY = 150;     // 窗口变化后重绘二维码的防抖
+  var SAVE_LINK_TTL = 10 * 60 * 1000;
+  var MAX_NAME_BYTES = 160;
+
+  // SDP 中对纯 DataChannel 连接无用的可选属性，压缩前剔除（RFC 8866 允许省略）
+  var SDP_STRIP = [
+    'a=extmap-allow-mixed',
+    'a=msid-semantic:',
+    'a=ice-options:trickle'
+  ];
+
+  // 对端错误 token -> i18n key（兼容旧版对端）
+  var PEER_TOKENS = {
+    busy: 'err.busy',
+    too_large: 'err.tooLarge',
+    incomplete: 'err.incomplete',
+    error: 'err.peerFailed',
+    cancelled: 'status.cancelled',
+    storage: 'err.storage',
+    corrupt: 'err.corrupt'
+  };
+
+  var LANG_TAG = { zh: 'zh-CN', en: 'en', fr: 'fr', ru: 'ru', es: 'es', ar: 'ar' };
+
+  /* =====================================================================
+   * 1. DOM 引用
+   * ===================================================================== */
+
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     resetBtn: $('resetBtn'), banner: $('banner'), pair: $('pair'), status: $('status'),
@@ -17,67 +71,120 @@
     copyAnswer: $('copyAnswer'), switchHost: $('switchHost'),
     transfer: $('transfer'), drop: $('drop'),
     fileInput: $('fileInput'), pickBtn: $('pickBtn'), list: $('list'),
+    transferTools: $('transferTools'), recvDirBtn: $('recvDirBtn'), recvDirHint: $('recvDirHint'),
+    clearDoneBtn: $('clearDoneBtn'),
     scanOverlay: $('scanOverlay'), scanVideo: $('scanVideo'), scanTip: $('scanTip'),
     closeScan: $('closeScan'), langSelect: $('langSelect')
   };
 
   var base = location.href.split('#')[0];
-  var MAX_FILE = 1024 * 1024 * 1024;
-  var CHUNK = 64 * 1024;
-  var READ = 2 * 1024 * 1024;
-  var HIGH = 8 * 1024 * 1024;
-  var LOW = 1 * 1024 * 1024;
+
+  /* =====================================================================
+   * 2. 运行状态
+   * ===================================================================== */
 
   var currentLang = 'en';
   var I18N = window.HYDROP_I18N || {};
 
-  var pc = null;
-  var dc = null;
-  var role = null;
+  var pc = null;              // 当前 RTCPeerConnection
+  var dc = null;              // 当前 DataChannel
+  var role = null;            // 'host' | 'guest'
   var connected = false;
   var joining = false;
+  var answering = false;
   var guestTimer = 0;
-  var incoming = null;
-  var waiter = null;
+  var lostTimer = 0;
+  var waiter = null;          // 同一时刻只有一个等待中的控制回执
+  var incoming = null;        // 正在接收的文件
   var outgoingBusy = false;
-  var queue = [];
+  var queue = [];             // [{ file, item }]
+  var active = null;          // 正在发送的作业 { id, item, file, cancelled, error }
+  var items = [];             // 列表里仍然存活的条目
+  var seq = 0;
+  var recvDir = null;         // 用户选择的接收文件夹（File System Access）
+  var lastQr = { canvas: null, text: '' };
+  var resizeTimer = 0;
+
+  var ui = {
+    statusKey: 'status.hostGenerating',
+    statusErr: false,
+    bannerKey: '',
+    bannerErr: false,
+    guestTitleKey: 'guest.readyTitle',
+    guestTextKey: 'guest.readyText'
+  };
+
   var scan = {
     active: false, stream: null, raf: 0, detector: null, misses: 0,
-    canvas: null, ctx: null, last: 0
+    canvas: null, ctx: null, last: 0, loading: false, libPromise: null, focused: null
   };
 
   document.addEventListener('DOMContentLoaded', init);
 
+  /* =====================================================================
+   * 3. 启动
+   * ===================================================================== */
+
   function init() {
     applyLanguage(resolveLanguage());
     bind();
-    if (location.protocol === 'file:') {
-      fatal(t('err.fileUrl'));
+
+    if (location.protocol === 'file:' && !window.__HYDROP_OFFLINE__) {
+      fatal('err.fileUrl');
       return;
     }
     if (typeof RTCPeerConnection !== 'function') {
-      fatal(t('err.webrtc'));
+      fatal('err.webrtc');
       return;
     }
     if (!window.isSecureContext) {
-      banner(t('banner.insecure'), false);
+      banner('banner.insecure', false);
       openManual();
       els.scanBtn.disabled = true;
     } else {
       els.scanBtn.disabled = false;
     }
+    registerServiceWorker();
+    updateRecvDirUi();
 
     var hash = location.hash || '';
     if (hash.indexOf('#o=') === 0 && hash.length > 3) {
       join(hash.slice(3));
     } else if (hash.indexOf('#a=') === 0) {
       history.replaceState(null, '', base);
-      banner(t('banner.answerUrl'), false);
+      banner('banner.answerUrl', false);
       initHost();
     } else {
       initHost();
     }
   }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator) || window.__HYDROP_OFFLINE__) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    var start = function () {
+      try {
+        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+          if (reg && typeof reg.update === 'function') { try { reg.update(); } catch (e) { /* ignore */ } }
+        }).catch(function () { /* ignore */ });
+      } catch (e) { /* ignore */ }
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
+  }
+
+  function decideMaxFile() {
+    var limit = 1024 * MB;
+    var mem = navigator.deviceMemory;
+    if (mem && mem <= 2) return 256 * MB;
+    if (mem && mem <= 4) return 512 * MB;
+    if (/iP(hone|ad|od)/i.test(navigator.userAgent)) return 512 * MB;
+    return limit;
+  }
+
+  /* =====================================================================
+   * 4. 语言
+   * ===================================================================== */
 
   function t(key, vars) {
     var table = I18N[currentLang] || I18N.en || {};
@@ -90,75 +197,262 @@
     return text;
   }
 
-  function peerError(code) {
-    if (code === 'busy') return t('err.busy');
-    if (code === 'too_large') return t('err.tooLarge');
-    if (code === 'incomplete') return t('err.incomplete');
-    return t('err.peerFailed');
-  }
-
   function resolveLanguage() {
     var saved = '';
-    try { saved = localStorage.getItem('hydrop.lang') || ''; } catch { /* ignore */ }
+    try { saved = localStorage.getItem('hydrop.lang') || ''; } catch (e) { /* ignore */ }
     if (I18N[saved]) return saved;
     var code = String(navigator.language || 'en').toLowerCase().slice(0, 2);
     return I18N[code] ? code : 'en';
   }
 
+  // 翻译一棵子树里的静态文本节点（不刷新页面，因此不会断连）
+  function applyI18n(root) {
+    var scope = root || document;
+    scope.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    scope.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    scope.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria-label')));
+    });
+  }
+
   function applyLanguage(code) {
     if (!I18N[code]) code = 'en';
     currentLang = code;
-    document.documentElement.lang = code;
+    document.documentElement.lang = LANG_TAG[code] || code;
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     document.title = t('app.title');
-
-    document.querySelectorAll('[data-i18n]').forEach(function (el) {
-      el.textContent = t(el.getAttribute('data-i18n'));
-    });
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
-      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
-    });
-    document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
-      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria-label')));
-    });
+    applyI18n(document);
     if (els.langSelect) els.langSelect.value = code;
-
-    try { localStorage.setItem('hydrop.lang', code); } catch { /* ignore */ }
+    try { localStorage.setItem('hydrop.lang', code); } catch (e) { /* ignore */ }
   }
+
+  // 语言切换后，把 JS 写入的动态文本重新渲染一遍
+  function refreshUiText() {
+    applyI18n(document);
+    if (role) setRole(role);
+    renderStatus();
+    renderBanner();
+    renderGuestState();
+    syncManualLabel();
+    updateRecvDirUi();
+    updateListTools();
+    items.forEach(function (item) {
+      applyI18n(item.el);
+      paint(item, true);
+    });
+  }
+
+  /* =====================================================================
+   * 5. 小工具
+   * ===================================================================== */
+
+  function namedError(key) {
+    var error = new Error(key);
+    error.key = key;
+    return error;
+  }
+
+  function errorKey(error, fallback) {
+    return (error && typeof error.key === 'string' && error.key) || fallback;
+  }
+
+  function peerErrorKey(code) {
+    return PEER_TOKENS[code] || 'err.peerFailed';
+  }
+
+  function fmt(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+    return (n / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  }
+
+  function formatTime(seconds) {
+    var s = Math.max(1, Math.round(seconds));
+    if (s < 60) return s + 's';
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    if (m < 60) return m + 'm ' + (r < 10 ? '0' : '') + r + 's';
+    var h = Math.floor(m / 60);
+    m = m % 60;
+    return h + 'h ' + (m < 10 ? '0' : '') + m + 'm';
+  }
+
+  function charBytes(ch) {
+    var c = ch.codePointAt(0);
+    if (c < 0x80) return 1;
+    if (c < 0x800) return 2;
+    if (c < 0x10000) return 3;
+    return 4;
+  }
+
+  function truncateUtf8(name, maxBytes) {
+    if (new TextEncoder().encode(name).length <= maxBytes) return name;
+    var dot = name.lastIndexOf('.');
+    var ext = dot > 0 ? name.slice(dot) : '';
+    if (ext.length > 16) ext = '';
+    var stem = ext ? name.slice(0, dot) : name;
+    var budget = maxBytes - (ext ? new TextEncoder().encode(ext).length : 0);
+    var out = '';
+    var used = 0;
+    for (var ch of stem) {
+      var len = charBytes(ch);
+      if (used + len > budget) break;
+      out += ch;
+      used += len;
+    }
+    return (out || 'file') + ext;
+  }
+
+  function safeName(name) {
+    var out = String(name || 'file')
+      .replace(/[\u0000-\u001f\\/:*?"<>|]/g, '_')
+      .replace(/^\.+/, '')
+      .replace(/[. ]+$/g, '')
+      .trim();
+    if (!out) out = 'file';
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(out)) out = '_' + out;
+    return truncateUtf8(out, MAX_NAME_BYTES);
+  }
+
+  function randomId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  // 传输完整性校验用 CRC32（增量，两端对同样的字节序列算，结果可比）
+  var CRC_TABLE = null;
+
+  function crc32Table() {
+    if (CRC_TABLE) return CRC_TABLE;
+    CRC_TABLE = new Uint32Array(256);
+    for (var n = 0; n < 256; n += 1) {
+      var c = n;
+      for (var k = 0; k < 8; k += 1) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[n] = c >>> 0;
+    }
+    return CRC_TABLE;
+  }
+
+  function crc32Update(crc, bytes) {
+    var table = crc32Table();
+    var c = (crc ^ 0xFFFFFFFF) >>> 0;
+    for (var i = 0; i < bytes.length; i += 1) c = table[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  /* =====================================================================
+   * 6. 界面文本状态（存 key，语言切换时重新渲染）
+   * ===================================================================== */
+
+  function renderStatus() {
+    els.status.textContent = t(ui.statusKey);
+    els.status.className = 'status' + (ui.statusErr ? ' err' : '');
+  }
+
+  function setStatus(key, error) {
+    ui.statusKey = key;
+    ui.statusErr = !!error;
+    renderStatus();
+  }
+
+  function renderBanner() {
+    if (!ui.bannerKey) return;
+    els.banner.textContent = t(ui.bannerKey);
+    els.banner.className = 'banner' + (ui.bannerErr ? ' err' : '');
+  }
+
+  function banner(key, error) {
+    ui.bannerKey = key;
+    ui.bannerErr = !!error;
+    els.banner.hidden = false;
+    renderBanner();
+  }
+
+  function hideBanner() {
+    ui.bannerKey = '';
+    els.banner.hidden = true;
+  }
+
+  function renderGuestState() {
+    els.guestTitle.textContent = t(ui.guestTitleKey);
+    els.guestText.textContent = t(ui.guestTextKey);
+  }
+
+  function setGuestState(titleKey, textKey) {
+    ui.guestTitleKey = titleKey;
+    ui.guestTextKey = textKey;
+    renderGuestState();
+  }
+
+  function fatal(key) {
+    banner(key, true);
+    els.pair.hidden = true;
+    els.transfer.hidden = true;
+  }
+
+  function fail(key) {
+    banner(key, true);
+    setStatus('status.failed', true);
+  }
+
+  /* =====================================================================
+   * 7. 连接建立（发起方 / 加入方）
+   * ===================================================================== */
 
   async function initHost() {
     clearGuestTimer();
+    stopScanner();
+    teardownPeer();
     setRole('host');
-    setStatus(t('status.hostGenerating'));
+    setStatus('status.hostGenerating');
     els.inviteLink.value = '';
+    els.answerCode.value = '';
 
+    var peer = null;
     try {
-      pc = new RTCPeerConnection({ iceServers: [] });
-      pc.onconnectionstatechange = onPeerState;
-      dc = pc.createDataChannel('file', { ordered: true });
+      peer = new RTCPeerConnection({ iceServers: [] });
+      pc = peer;
+      peer.onconnectionstatechange = onPeerState;
+      dc = peer.createDataChannel('file', { ordered: true });
       setupChannel();
 
-      await pc.setLocalDescription(await pc.createOffer());
-      await waitIce(pc, 4000);
-      var code = await pack(pc.localDescription.sdp);
+      await peer.setLocalDescription(await peer.createOffer());
+      if (pc !== peer) return;
+      await waitIce(peer, 4000);
+      if (pc !== peer) return;
+      var code = await pack(peer.localDescription.sdp);
+      if (pc !== peer) return;
+
       var link = base + '#o=' + code;
       els.inviteLink.value = link;
       drawQr(els.qrCanvas, link);
-      setStatus(t('status.hostWaiting'));
+      setStatus('status.hostWaiting');
     } catch (error) {
-      fail(t('err.generate'));
+      if (pc !== peer) return;
+      fail('err.generate');
     }
   }
 
   async function join(code) {
+    if (joining) return;
+    joining = true;
     teardownPeer();
     setRole('guest');
-    setGuestState(t('guest.generatingTitle'), t('guest.generatingText'));
-    setStatus(t('status.guestParsing'));
+    setGuestState('guest.generatingTitle', 'guest.generatingText');
+    setStatus('status.guestParsing');
     try {
       await createGuest(code);
     } catch (error) {
-      fail(t('err.join'));
+      if (!error || error.name !== 'StalePeer') fail(errorKey(error, 'err.join'));
+    } finally {
+      joining = false;
     }
   }
 
@@ -168,37 +462,51 @@
     stopScanner();
     teardownPeer();
     setRole('guest');
-    setGuestState(t('status.switching'), t('banner.switched'));
-    setStatus(t('status.switching'));
-    banner(t('banner.switched'), false);
+    setGuestState('status.switching', 'banner.switched');
+    setStatus('status.switching');
+    banner('banner.switched', false);
     try {
       await createGuest(code);
     } catch (error) {
-      fail(t('err.switchGuest'));
+      if (!error || error.name !== 'StalePeer') fail(errorKey(error, 'err.switchGuest'));
     } finally {
       joining = false;
     }
   }
 
+  function stalePeer() {
+    var error = new Error('peer replaced');
+    error.name = 'StalePeer';
+    return error;
+  }
+
   async function createGuest(code) {
     var sdp = await unpack(code);
-    pc = new RTCPeerConnection({ iceServers: [] });
-    pc.onconnectionstatechange = onPeerState;
-    pc.ondatachannel = function (event) {
-      if (event.channel && !dc) {
+    if (pc) teardownPeer();  // unpack 期间可能被重新初始化（极端情况）
+
+    var peer = new RTCPeerConnection({ iceServers: [] });
+    pc = peer;
+    peer.onconnectionstatechange = onPeerState;
+    peer.ondatachannel = function (event) {
+      if (pc === peer && event.channel && !dc) {
         dc = event.channel;
         setupChannel();
       }
     };
 
-    await pc.setRemoteDescription({ type: 'offer', sdp: sdp });
-    await pc.setLocalDescription(await pc.createAnswer());
-    await waitIce(pc, 4000);
-    var answer = await pack(pc.localDescription.sdp);
+    await peer.setRemoteDescription({ type: 'offer', sdp: sdp });
+    if (pc !== peer) throw stalePeer();
+    await peer.setLocalDescription(await peer.createAnswer());
+    if (pc !== peer) throw stalePeer();
+    await waitIce(peer, 4000);
+    if (pc !== peer) throw stalePeer();
+    var answer = await pack(peer.localDescription.sdp);
+    if (pc !== peer) throw stalePeer();
+
     els.answerCode.value = answer;
     drawQr(els.qrCanvas, base + '#a=' + answer);
-    setGuestState(t('guest.readyTitle'), t('guest.readyText'));
-    setStatus(t('status.guestWaiting'));
+    setGuestState('guest.readyTitle', 'guest.readyText');
+    setStatus('status.guestWaiting');
     armGuestTimer();
   }
 
@@ -235,41 +543,40 @@
     }
   }
 
-  function setGuestState(title, text) {
-    els.guestTitle.textContent = title;
-    els.guestText.textContent = text;
-  }
-
   function teardownPeer() {
     connected = false;
     clearGuestTimer();
+    clearLostTimer();
+    if (active) active.cancelled = true;
+    if (incoming) failIncoming('err.incomplete', null);
     if (dc) {
       dc.onopen = null;
       dc.onmessage = null;
       dc.onclose = null;
       dc.onerror = null;
-      try { dc.close(); } catch { /* ignore */ }
+      try { dc.close(); } catch (e) { /* ignore */ }
       dc = null;
     }
     if (pc) {
       pc.onconnectionstatechange = null;
       pc.ondatachannel = null;
-      try { pc.close(); } catch { /* ignore */ }
+      try { pc.close(); } catch (e) { /* ignore */ }
       pc = null;
     }
     if (waiter) {
       var w = waiter;
       waiter = null;
-      try { w.reject(new Error('role switched')); } catch { /* ignore */ }
+      try { w.reject(namedError('err.incomplete')); } catch (e) { /* ignore */ }
     }
-    incoming = null;
+    active = null;
   }
 
   function armGuestTimer() {
     clearGuestTimer();
     guestTimer = setTimeout(function () {
+      guestTimer = 0;
       if (role !== 'guest' || connected) return;
-      banner(t('banner.timeout'), false);
+      banner('banner.timeout', false);
       openManual();
     }, 15000);
   }
@@ -281,67 +588,94 @@
     }
   }
 
+  function clearLostTimer() {
+    if (lostTimer) {
+      clearTimeout(lostTimer);
+      lostTimer = 0;
+    }
+  }
+
+  /* =====================================================================
+   * 8. 数据通道生命周期 / 断线恢复
+   * ===================================================================== */
+
   function setupChannel() {
     dc.binaryType = 'arraybuffer';
     dc.bufferedAmountLowThreshold = LOW;
-    dc.onopen = function () {
-      if (connected) return;
-      connected = true;
-      clearGuestTimer();
-      stopScanner();
-      if (els.langSelect) els.langSelect.parentElement.hidden = true;
-      els.banner.hidden = true;
-      els.pair.hidden = true;
-      closeManual();
-      els.manualBtn.hidden = true;
-      els.bottomActions.classList.add('single');
-      els.transfer.hidden = false;
-      els.pickBtn.disabled = false;
-    };
+    dc.onopen = onChannelOpen;
     dc.onmessage = onMessage;
     dc.onclose = function () {
-      if (!connected) return;
-      lost(t('lost.disconnected'));
+      if (connected) lost('lost.disconnected');
     };
     dc.onerror = function () { /* onclose will follow */ };
   }
 
+  // 幂等：首次连上、断线后恢复、ICE 重启后都走这里
+  function onChannelOpen() {
+    if (connected) return;
+    connected = true;
+    clearLostTimer();
+    clearGuestTimer();
+    stopScanner();
+    hideBanner();
+    els.pair.hidden = true;
+    closeManual();
+    els.manualBtn.hidden = true;
+    els.bottomActions.classList.add('single');
+    els.transfer.hidden = false;
+    els.pickBtn.disabled = false;
+    updateRecvDirUi();
+    if (role === 'guest' && location.hash) history.replaceState(null, '', base);
+    pump();
+  }
+
   function onPeerState() {
     if (!pc) return;
-    if (pc.connectionState === 'failed') {
-      lost(t('lost.p2p'));
-    } else if (pc.connectionState === 'disconnected' && connected) {
-      lost(t('lost.disconnected'));
+    var state = pc.connectionState;
+    if (state === 'connected') {
+      clearLostTimer();
+      if (!connected && dc && dc.readyState === 'open') onChannelOpen();
+    } else if (state === 'failed') {
+      lost('lost.p2p');
+    } else if (state === 'disconnected' && connected && !lostTimer) {
+      lostTimer = setTimeout(function () {
+        lostTimer = 0;
+        if (pc && pc.connectionState === 'disconnected') lost('lost.disconnected');
+      }, STALL_GRACE);
     }
   }
 
-  function lost(message) {
+  function lost(key) {
     connected = false;
     clearGuestTimer();
+    clearLostTimer();
     stopScanner();
     els.pickBtn.disabled = true;
-    if (incoming) failIncoming(message, false);
-    if (waiter) {
-      var w = waiter;
-      waiter = null;
-      w.reject(new Error(message));
-    }
-    banner(message, true);
+    if (incoming) failIncoming('err.incomplete', null);
+    if (waiter) rejectWaiter(namedError(key));
+    banner(key, true);
   }
+
+  /* =====================================================================
+   * 9. 控制消息
+   * ===================================================================== */
 
   async function onMessage(event) {
     var data = event.data;
     if (typeof data === 'string') {
       var msg;
-      try { msg = JSON.parse(data); } catch { return; }
+      try { msg = JSON.parse(data); } catch (e) { return; }
       onControl(msg);
       return;
     }
-    if (data instanceof Blob) data = await data.arrayBuffer();
+    if (data instanceof ArrayBuffer) { onChunk(data); return; }
     if (ArrayBuffer.isView(data)) {
-      data = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+      onChunk(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+      return;
     }
-    if (data instanceof ArrayBuffer) onChunk(data);
+    if (typeof Blob !== 'undefined' && data instanceof Blob) {
+      onChunk(await data.arrayBuffer());
+    }
   }
 
   function onControl(msg) {
@@ -357,85 +691,14 @@
     } else if (msg.t === 'end') {
       onEnd(msg);
     } else if (msg.t === 'error') {
-      var text = peerError(msg.message);
-      if (waiter && waiter.id === id) {
-        var w = waiter;
-        waiter = null;
-        w.reject(new Error(text));
-      }
-      if (incoming && incoming.id === id) failIncoming(text, false);
+      var key = peerErrorKey(msg.message);
+      if (active && active.id === id) active.error = msg.message;
+      if (waiter && waiter.id === id) rejectWaiter(namedError(key));
+      if (incoming && incoming.id === id) failIncoming(key, null);
     } else if (msg.t === 'busy') {
-      if (waiter && waiter.id === id) {
-        var b = waiter;
-        waiter = null;
-        b.reject(new Error(t('err.busy')));
-      }
+      if (active && active.id === id) active.error = 'busy';
+      if (waiter && waiter.id === id) rejectWaiter(namedError('err.busy'));
     }
-  }
-
-  function onMeta(msg) {
-    if (incoming) {
-      sendCtrl({ t: 'error', id: msg.id, message: 'busy' });
-      return;
-    }
-    var size = Number(msg.size);
-    if (!Number.isSafeInteger(size) || size < 0 || size > MAX_FILE) {
-      sendCtrl({ t: 'error', id: msg.id, message: 'too_large' });
-      return;
-    }
-    var name = safeName(msg.name);
-    var item = addItem(name, size, 'in');
-    incoming = {
-      id: String(msg.id),
-      name: name,
-      size: size,
-      mime: typeof msg.mime === 'string' ? msg.mime : 'application/octet-stream',
-      chunks: [],
-      received: 0,
-      item: item
-    };
-    item.status = t('status.receiving');
-    sendCtrl({ t: 'ready', id: incoming.id });
-    paint(item, true);
-  }
-
-  function onChunk(buffer) {
-    if (!incoming) return;
-    var size = buffer.byteLength;
-    if (incoming.received + size > incoming.size) {
-      failIncoming(t('err.incomplete'), true);
-      return;
-    }
-    incoming.chunks.push(buffer);
-    incoming.received += size;
-    incoming.item.bytes = incoming.received;
-    paint(incoming.item);
-  }
-
-  function onEnd(msg) {
-    if (!incoming || incoming.id !== String(msg.id)) return;
-    var inc = incoming;
-    if (inc.received !== inc.size) {
-      failIncoming(t('err.incomplete'), true);
-      return;
-    }
-    try {
-      var blob = new Blob(inc.chunks, { type: inc.mime });
-      download(blob, inc.name);
-      incoming = null;
-      sendCtrl({ t: 'done', id: inc.id });
-      finishItem(inc.item, t('status.received'));
-    } catch (error) {
-      failIncoming(t('err.save'), true);
-    }
-  }
-
-  function failIncoming(message, notify) {
-    var inc = incoming;
-    if (!inc) return;
-    incoming = null;
-    if (notify) sendCtrl({ t: 'error', id: inc.id, message: 'error' });
-    failItem(inc.item, message);
   }
 
   function sendCtrl(obj) {
@@ -443,18 +706,17 @@
     try {
       dc.send(JSON.stringify(obj));
       return true;
-    } catch {
+    } catch (e) {
       return false;
     }
   }
 
   function waitFor(type, id, timeout) {
-    if (waiter) return Promise.reject(new Error(t('err.previous')));
+    if (waiter) return Promise.reject(namedError('err.previous'));
     return new Promise(function (resolve, reject) {
       var timer = setTimeout(function () {
         if (!waiter) return;
-        waiter = null;
-        reject(new Error(t('err.timeout')));
+        waiter.reject(namedError('err.timeout'));
       }, timeout);
       waiter = {
         type: type,
@@ -477,35 +739,248 @@
     if (waiter && waiter.type === type && waiter.id === id) waiter.resolve();
   }
 
-  async function sendFile(file) {
-    var item = addItem(safeName(file.name), file.size, 'out');
-    if (file.size > MAX_FILE) {
-      failItem(item, t('err.tooLarge'));
+  function rejectWaiter(error) {
+    if (waiter) waiter.reject(error);
+  }
+
+  /* =====================================================================
+   * 10. 接收
+   * ===================================================================== */
+
+  function onMeta(msg) {
+    if (incoming) {
+      sendCtrl({ t: 'error', id: msg.id, message: 'busy' });
       return;
     }
-    if (!connected) {
-      failItem(item, t('err.noConnection'));
+    var size = Number(msg.size);
+    if (!Number.isSafeInteger(size) || size < 0 || size > MAX_FILE) {
+      sendCtrl({ t: 'error', id: msg.id, message: 'too_large' });
+      return;
+    }
+    var name = safeName(msg.name);
+    var item = createItem(name, size, 'in');
+    incoming = {
+      id: String(msg.id),
+      name: name,
+      size: size,
+      mime: typeof msg.mime === 'string' && msg.mime ? msg.mime : 'application/octet-stream',
+      chunks: [],
+      received: 0,
+      crc: 0,
+      item: item,
+      streaming: false,
+      writer: null,
+      chain: Promise.resolve(),
+      chainError: null,
+      saveName: name
+    };
+    if (recvDir) streamToDir(incoming);
+    setItemStatus(item, incoming.streaming ? 'status.streaming' : 'status.receiving');
+    renderItemActions(item);
+    sendCtrl({ t: 'ready', id: incoming.id });
+    paint(item, true);
+  }
+
+  function streamToDir(inc) {
+    inc.streaming = true;
+    inc.chain = openTargetFile(recvDir, inc.name).then(function (res) {
+      inc.writer = res.writer;
+      inc.saveName = res.name;
+    }).catch(function (error) {
+      inc.chainError = error;
+    });
+  }
+
+  async function openTargetFile(dir, name) {
+    var finalName = name;
+    for (var n = 1; n <= 100; n += 1) {
+      try {
+        await dir.getFileHandle(finalName, { create: false });
+        finalName = uniqueName(name, n);
+      } catch (error) {
+        if (error && error.name === 'NotFoundError') break;
+        throw error;
+      }
+    }
+    var handle = await dir.getFileHandle(finalName, { create: true });
+    var writer = await handle.createWritable();
+    return { name: finalName, writer: writer };
+  }
+
+  function uniqueName(name, n) {
+    var dot = name.lastIndexOf('.');
+    if (dot > 0 && dot < name.length - 1) return name.slice(0, dot) + ' (' + n + ')' + name.slice(dot);
+    return name + ' (' + n + ')';
+  }
+
+  function queueWrite(inc, buffer) {
+    inc.chain = inc.chain.then(function () {
+      if (inc.chainError || !inc.writer) return null;
+      return inc.writer.write(buffer);
+    }).catch(function (error) {
+      inc.chainError = error;
+    });
+  }
+
+  function onChunk(buffer) {
+    var inc = incoming;
+    if (!inc) return;
+    var size = buffer.byteLength;
+    if (inc.received + size > inc.size) {
+      failIncoming('err.incomplete', 'incomplete');
+      return;
+    }
+    inc.received += size;
+    inc.crc = crc32Update(inc.crc, new Uint8Array(buffer));
+    if (inc.streaming) queueWrite(inc, buffer);
+    else inc.chunks.push(buffer);
+    inc.item.bytes = inc.received;
+    paint(inc.item);
+  }
+
+  async function onEnd(msg) {
+    var inc = incoming;
+    if (!inc || inc.id !== String(msg.id)) return;
+    if (inc.received !== inc.size) {
+      failIncoming('err.incomplete', 'incomplete');
+      return;
+    }
+    if (typeof msg.crc === 'number' && (msg.crc >>> 0) !== (inc.crc >>> 0)) {
+      failIncoming('err.corrupt', 'corrupt');
       return;
     }
 
-    var id = randomId();
-    if (!sendCtrl({ t: 'meta', id: id, name: file.name, size: file.size, mime: file.type || 'application/octet-stream' })) {
-      failItem(item, t('err.noConnection'));
+    if (inc.streaming) {
+      await inc.chain;
+      if (inc.chainError || !inc.writer) {
+        failIncoming('err.storage', 'storage');
+        return;
+      }
+      try {
+        await inc.writer.close();
+      } catch (error) {
+        failIncoming('err.storage', 'storage');
+        return;
+      }
+      inc.writer = null;
+      incoming = null;
+      finishItem(inc.item, 'status.savedToDir');
+      sendCtrl({ t: 'done', id: inc.id });
       return;
     }
 
     try {
+      var blob = new Blob(inc.chunks, { type: inc.mime });
+      inc.chunks = null;
+      incoming = null;
+      sendCtrl({ t: 'done', id: inc.id });
+      finishItem(inc.item, 'status.received');
+      try { deliverBlob(inc.item, blob, inc.name); } catch (error) { /* 已收完，忽略展示层异常 */ }
+    } catch (error) {
+      failIncoming('err.save', 'error');
+    }
+  }
+
+  function abortWriter(inc) {
+    if (!inc || !inc.streaming) return;
+    inc.chain = inc.chain.then(function () {
+      if (!inc.writer) return null;
+      var writer = inc.writer;
+      inc.writer = null;
+      try { return writer.abort(); } catch (e) { return null; }
+    }).catch(function () { /* ignore */ });
+  }
+
+  function failIncoming(key, notifyToken) {
+    var inc = incoming;
+    if (!inc) return;
+    incoming = null;
+    abortWriter(inc);
+    if (notifyToken) sendCtrl({ t: 'error', id: inc.id, message: notifyToken });
+    failItem(inc.item, key);
+  }
+
+  function cancelIncoming() {
+    if (!incoming) return;
+    failIncoming('status.cancelled', 'cancelled');
+  }
+
+  /* =====================================================================
+   * 11. 发送
+   * ===================================================================== */
+
+  function enqueue(files) {
+    if (!connected) {
+      banner('err.noConnection', true);
+      return;
+    }
+    var added = 0;
+    for (var i = 0; i < files.length; i += 1) {
+      var file = files[i];
+      var item = createItem(safeName(file.name), file.size, 'out');
+      item.file = file;
+      if (file.size > MAX_FILE) {
+        failItem(item, 'err.tooLarge', { size: fmt(MAX_FILE) });
+        continue;
+      }
+      setItemStatus(item, 'status.queued');
+      queue.push({ file: file, item: item });
+      renderItemActions(item);
+      added += 1;
+    }
+    if (added) pump();
+  }
+
+  async function pump() {
+    if (outgoingBusy) return;
+    outgoingBusy = true;
+    try {
+      while (queue.length) {
+        if (!connected) break;
+        var job = queue.shift();
+        try {
+          await sendFile(job.file, job.item);
+        } catch (error) {
+          failItem(job.item, errorKey(error, 'status.sendFailed'));
+        }
+      }
+    } finally {
+      outgoingBusy = false;
+    }
+    updateListTools();
+  }
+
+  async function sendFile(file, item) {
+    resetItem(item);
+    var id = randomId();
+    var ctx = { id: id, item: item, file: file, cancelled: false, error: null };
+    active = ctx;
+    try {
+      if (!connected) throw namedError('err.noConnection');
+      if (!sendCtrl({ t: 'meta', id: id, name: file.name, size: file.size, mime: file.type || 'application/octet-stream' })) {
+        throw namedError('err.noConnection');
+      }
+      setItemStatus(item, 'status.waitPeer');
+      renderItemActions(item);
+
       await waitFor('ready', id, 20000);
-      item.status = t('status.sending');
-      paint(item, true);
+      if (ctx.cancelled) throw namedError('status.cancelled');
+      if (ctx.error) throw namedError(peerErrorKey(ctx.error));
+      setItemStatus(item, 'status.sending');
 
       var offset = 0;
+      var crc = 0;
       while (offset < file.size) {
-        if (!connected) throw new Error('disconnected');
+        if (!connected) throw namedError('lost.disconnected');
+        if (ctx.cancelled) throw namedError('status.cancelled');
+        if (ctx.error) throw namedError(peerErrorKey(ctx.error));
         var end = Math.min(file.size, offset + READ);
         var buffer = await file.slice(offset, end).arrayBuffer();
+        crc = crc32Update(crc, new Uint8Array(buffer));
         for (var i = 0; i < buffer.byteLength; i += CHUNK) {
-          if (!connected) throw new Error('disconnected');
+          if (!connected) throw namedError('lost.disconnected');
+          if (ctx.cancelled) throw namedError('status.cancelled');
+          if (ctx.error) throw namedError(peerErrorKey(ctx.error));
           await drain();
           var length = Math.min(CHUNK, buffer.byteLength - i);
           dc.send(new Uint8Array(buffer, i, length));
@@ -515,73 +990,126 @@
         offset = end;
       }
 
-      if (!sendCtrl({ t: 'end', id: id })) throw new Error('disconnected');
-      setItemStatus(item, t('status.waitConfirm'));
+      if (!sendCtrl({ t: 'end', id: id, crc: crc >>> 0 })) throw namedError('lost.disconnected');
+      setItemStatus(item, 'status.waitConfirm');
       await waitFor('done', id, 120000);
-      finishItem(item, t('status.sent'));
+      finishItem(item, 'status.sent');
     } catch (error) {
-      failItem(item, t('status.sendFailed'));
-      if (connected) sendCtrl({ t: 'error', id: id, message: 'error' });
+      var key = errorKey(error, connected ? 'status.sendFailed' : 'lost.disconnected');
+      var vars = key === 'err.tooLarge' ? { size: fmt(MAX_FILE) } : null;
+      if (ctx.cancelled) {
+        failItem(item, 'status.cancelled');
+        if (connected) sendCtrl({ t: 'error', id: id, message: 'cancelled' });
+      } else {
+        failItem(item, key, vars);
+        if (connected) sendCtrl({ t: 'error', id: id, message: 'error' });
+      }
+    } finally {
+      if (active === ctx) active = null;
     }
   }
 
   async function drain() {
     while (dc && dc.bufferedAmount > HIGH) {
-      if (!connected) throw new Error('disconnected');
-      await new Promise(function (resolve) {
-        var done = false;
-        var finish = function () {
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          if (dc) dc.removeEventListener('bufferedamountlow', finish);
-          resolve();
-        };
-        var timer = setTimeout(finish, 30);
-        if (dc) dc.addEventListener('bufferedamountlow', finish, { once: true });
-        else finish();
-      });
+      if (!connected) throw namedError('lost.disconnected');
+      await waitBufferedLow();
     }
   }
 
-  function enqueue(files) {
-    if (!connected) {
-      banner(t('err.noConnection'), true);
+  // 等待发送缓冲回落到阈值以下；30ms 轮询兜底，避免个别浏览器不派发事件
+  function waitBufferedLow() {
+    return new Promise(function (resolve) {
+      var done = false;
+      var finish = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (dc) dc.removeEventListener('bufferedamountlow', finish);
+        resolve();
+      };
+      var timer = setTimeout(finish, 30);
+      if (dc) dc.addEventListener('bufferedamountlow', finish, { once: true });
+      else finish();
+    });
+  }
+
+  function isPendingOut(item) {
+    if (active && active.item === item) return true;
+    for (var i = 0; i < queue.length; i += 1) {
+      if (queue[i].item === item) return true;
+    }
+    return false;
+  }
+
+  function cancelOutgoing(item) {
+    if (active && active.item === item) {
+      active.cancelled = true;
+      if (waiter && waiter.id === active.id) rejectWaiter(namedError('status.cancelled'));
       return;
     }
-    var count = 0;
-    for (var i = 0; i < files.length; i += 1) {
-      queue.push(files[i]);
-      count += 1;
-    }
-    if (count) pump();
-  }
-
-  async function pump() {
-    if (outgoingBusy) return;
-    outgoingBusy = true;
-    try {
-      while (queue.length && connected) {
-        await sendFile(queue.shift());
+    for (var i = 0; i < queue.length; i += 1) {
+      if (queue[i].item === item) {
+        queue.splice(i, 1);
+        failItem(item, 'status.cancelled');
+        return;
       }
-    } finally {
-      outgoingBusy = false;
     }
   }
 
-  /* ---------------- UI ---------------- */
+  function retryOutgoing(item) {
+    if (!item.file || item.size > MAX_FILE) return;
+    if (!connected) {
+      banner('err.noConnection', true);
+      return;
+    }
+    resetItem(item);
+    setItemStatus(item, 'status.queued');
+    queue.unshift({ file: item.file, item: item });
+    renderItemActions(item);
+    pump();
+  }
 
-  var seq = 0;
+  /* =====================================================================
+   * 12. 文件列表 UI
+   * ===================================================================== */
 
-  function addItem(name, size, direction) {
+  function createItem(name, size, direction) {
     seq += 1;
     var li = document.createElement('li');
     li.className = 'item';
-    li.innerHTML = '<div class="item-top"><span class="item-name"></span><span class="item-size"></span></div>' +
-      '<progress max="100" value="0"></progress>' +
-      '<div class="item-bottom"><span class="item-status"></span><span class="item-stat"></span></div>';
-    li.querySelector('.item-name').textContent = name;
-    li.querySelector('.item-size').textContent = fmt(size);
+
+    var top = document.createElement('div');
+    top.className = 'item-top';
+    var nameEl = document.createElement('span');
+    nameEl.className = 'item-name';
+    nameEl.textContent = name;
+    var sizeEl = document.createElement('span');
+    sizeEl.className = 'item-size';
+    sizeEl.textContent = fmt(size);
+    top.appendChild(nameEl);
+    top.appendChild(sizeEl);
+
+    var bar = document.createElement('progress');
+    bar.max = 100;
+    bar.value = 0;
+    bar.setAttribute('data-i18n-aria-label', 'item.progress');
+    bar.setAttribute('aria-label', t('item.progress'));
+
+    var bottom = document.createElement('div');
+    bottom.className = 'item-bottom';
+    var statusEl = document.createElement('span');
+    statusEl.className = 'item-status';
+    var statEl = document.createElement('span');
+    statEl.className = 'item-stat';
+    var actionsEl = document.createElement('span');
+    actionsEl.className = 'item-actions';
+    bottom.appendChild(statusEl);
+    bottom.appendChild(statEl);
+    bottom.appendChild(actionsEl);
+
+    li.appendChild(top);
+    li.appendChild(bar);
+    li.appendChild(bottom);
     els.list.appendChild(li);
 
     var item = {
@@ -590,96 +1118,252 @@
       size: size,
       bytes: 0,
       direction: direction,
-      status: direction === 'in' ? t('status.preparing') : t('status.waitPeer'),
+      statusKey: '',
+      statusVars: null,
       lastPaint: 0,
+      lastT: 0,
+      lastB: 0,
+      speed: 0,
+      done: false,
+      failed: false,
       el: li,
-      bar: li.querySelector('progress'),
-      statusEl: li.querySelector('.item-status'),
-      statEl: li.querySelector('.item-stat')
+      bar: bar,
+      statusEl: statusEl,
+      statEl: statEl,
+      actionsEl: actionsEl,
+      file: null,
+      blob: null,
+      url: null,
+      saveLink: null
     };
-    paint(item, true);
+    items.push(item);
+    applyI18n(li);
     return item;
   }
 
   function paint(item, force) {
     var now = performance.now();
     if (!force && now - item.lastPaint < 80 && item.bytes < item.size) return;
+
+    if (item.lastT) {
+      var dt = now - item.lastT;
+      if (dt > 0 && item.bytes >= item.lastB) {
+        var inst = (item.bytes - item.lastB) / dt * 1000;
+        item.speed = item.speed * 0.6 + inst * 0.4;
+      }
+    }
+    item.lastT = now;
+    item.lastB = item.bytes;
     item.lastPaint = now;
+
     var pct = item.size > 0 ? Math.min(100, item.bytes / item.size * 100) : 100;
     item.bar.value = pct;
-    item.statusEl.textContent = item.status;
-    item.statEl.textContent = pct.toFixed(0) + '% · ' + fmt(item.bytes) + ' / ' + fmt(item.size);
+    if (item.bar.setAttribute) item.bar.setAttribute('aria-valuetext', pct.toFixed(0) + '% · ' + fmt(item.bytes) + ' / ' + fmt(item.size));
+    item.statusEl.textContent = item.statusKey ? t(item.statusKey, item.statusVars) : '';
+
+    var stat = pct.toFixed(0) + '% · ' + fmt(item.bytes) + ' / ' + fmt(item.size);
+    if (item.bytes > 0 && item.bytes < item.size && item.speed > 16) {
+      stat += ' · ' + fmt(item.speed) + '/s';
+      var remain = (item.size - item.bytes) / item.speed;
+      if (remain > 0 && isFinite(remain)) stat += ' · ' + t('item.eta', { time: formatTime(remain) });
+    }
+    item.statEl.textContent = stat;
   }
 
-  function setItemStatus(item, status) {
-    item.status = status;
+  function setItemStatus(item, key, vars) {
+    item.statusKey = key;
+    item.statusVars = vars || null;
     paint(item, true);
   }
 
-  function finishItem(item, status) {
-    item.status = status;
+  function finishItem(item, key) {
+    item.statusKey = key;
+    item.statusVars = null;
+    item.done = true;
+    item.failed = false;
     item.bytes = item.size;
+    item.el.classList.remove('fail');
     item.el.classList.add('done');
+    if (item.direction === 'out') item.file = null;
     paint(item, true);
+    renderItemActions(item);
+    updateListTools();
   }
 
-  function failItem(item, message) {
-    item.status = message;
+  function failItem(item, key, vars) {
+    item.statusKey = key;
+    item.statusVars = vars || null;
+    item.failed = true;
+    item.done = false;
+    item.el.classList.remove('done');
     item.el.classList.add('fail');
     paint(item, true);
+    renderItemActions(item);
+    updateListTools();
   }
 
-  function fmt(n) {
-    if (n < 1024) return n + ' B';
-    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
-    if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
-    return (n / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  function resetItem(item) {
+    item.bytes = 0;
+    item.speed = 0;
+    item.lastT = 0;
+    item.lastB = 0;
+    item.lastPaint = 0;
+    item.done = false;
+    item.failed = false;
+    item.el.classList.remove('done', 'fail');
+    paint(item, true);
   }
 
-  function safeName(name) {
-    var out = String(name || 'file').replace(/[\\/:*?"<>|]/g, '_').replace(/^\.+/, '').trim();
-    if (!out) out = 'file';
-    return out.slice(0, 120);
+  function makeButton(key, handler) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mini';
+    button.setAttribute('data-i18n', key);
+    button.textContent = t(key);
+    button.addEventListener('click', handler);
+    return button;
   }
 
-  function download(blob, name) {
+  // 保留持久动作（保存链接、分享），只重建 取消/重试
+  function renderItemActions(item) {
+    var box = item.actionsEl;
+    Array.prototype.slice.call(box.children).forEach(function (el) {
+      if (!el.classList.contains('persist')) el.remove();
+    });
+
+    var ctrl = null;
+    if (item.direction === 'out') {
+      if (item.failed && item.file && item.size <= MAX_FILE) {
+        ctrl = makeButton('item.retry', function () { retryOutgoing(item); });
+      } else if (!item.done && !item.failed && isPendingOut(item)) {
+        ctrl = makeButton('item.cancel', function () { cancelOutgoing(item); });
+      }
+    } else if (incoming && incoming.item === item) {
+      ctrl = makeButton('item.cancel', function () { cancelIncoming(); });
+    }
+    if (ctrl) box.insertBefore(ctrl, box.firstChild);
+  }
+
+  function addPersistLink(item, name) {
+    var link = document.createElement('a');
+    link.className = 'mini persist';
+    link.href = item.url;
+    link.download = name;
+    link.setAttribute('data-i18n', 'item.save');
+    link.textContent = t('item.save');
+    item.actionsEl.appendChild(link);
+    item.saveLink = link;
+  }
+
+  function addShareButton(item, blob, name) {
+    try {
+      var file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+      if (!navigator.canShare || !navigator.canShare({ files: [file] })) return;
+      var button = makeButton('item.share', function () {
+        try {
+          navigator.share({ files: [file], title: name }).catch(function () { /* user aborted */ });
+        } catch (e) { /* ignore */ }
+      });
+      button.classList.add('persist');
+      button.setAttribute('data-i18n', 'item.share');
+      button.textContent = t('item.share');
+      item.actionsEl.appendChild(button);
+    } catch (error) { /* ignore */ }
+  }
+
+  // 内存路径：浏览器下载 + 保留 10 分钟的“保存”链接 + 移动端分享
+  function deliverBlob(item, blob, name) {
     var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    item.blob = blob;
+    item.url = url;
+
+    var trigger = document.createElement('a');
+    trigger.href = url;
+    trigger.download = name;
+    trigger.style.display = 'none';
+    document.body.appendChild(trigger);
+    try { trigger.click(); } catch (error) { /* ignore */ }
+    trigger.remove();
+
+    addPersistLink(item, name);
+    addShareButton(item, blob, name);
+
+    setTimeout(function () {
+      if (item.saveLink) {
+        item.saveLink.remove();
+        item.saveLink = null;
+      }
+      if (item.url === url) {
+        URL.revokeObjectURL(url);
+        item.url = null;
+        item.blob = null;
+      }
+    }, SAVE_LINK_TTL);
   }
 
-  function setStatus(text, error) {
-    els.status.textContent = text;
-    els.status.className = 'status' + (error ? ' err' : '');
+  function releaseItem(item) {
+    if (item.saveLink) {
+      item.saveLink.remove();
+      item.saveLink = null;
+    }
+    if (item.url) {
+      URL.revokeObjectURL(item.url);
+      item.url = null;
+    }
+    item.blob = null;
+    item.file = null;
   }
 
-  function banner(message, error) {
-    els.banner.hidden = false;
-    els.banner.textContent = message;
-    els.banner.className = 'banner' + (error ? ' err' : '');
+  function clearDone() {
+    items = items.filter(function (item) {
+      if (!item.done) return true;
+      releaseItem(item);
+      item.el.remove();
+      return false;
+    });
+    updateListTools();
   }
 
-  function fatal(message) {
-    banner(message, true);
-    els.pair.hidden = true;
-    els.transfer.hidden = true;
+  function updateListTools() {
+    if (!els.clearDoneBtn) return;
+    els.clearDoneBtn.hidden = !items.some(function (item) { return item.done; });
   }
 
-  function fail(message) {
-    banner(message, true);
-    setStatus(t('status.failed'), true);
+  /* =====================================================================
+   * 13. 接收文件夹（File System Access，流式落盘）
+   * ===================================================================== */
+
+  function updateRecvDirUi() {
+    if (!els.transferTools) return;
+    var supported = typeof window.showDirectoryPicker === 'function';
+    els.transferTools.hidden = !supported;
+    if (!supported) return;
+    if (recvDir) {
+      els.recvDirBtn.textContent = t('recvDir.active', { name: recvDir.name });
+    } else {
+      els.recvDirBtn.textContent = t('recvDir.choose');
+    }
   }
 
-  /* ---------------- QR / pairing ---------------- */
+  async function chooseRecvDir() {
+    if (typeof window.showDirectoryPicker !== 'function') return;
+    try {
+      var dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+      recvDir = dir;
+      updateRecvDirUi();
+    } catch (error) {
+      if (error && error.name === 'AbortError') return;
+      banner('recvDir.denied', true);
+    }
+  }
+
+  /* =====================================================================
+   * 14. 二维码 / ICE
+   * ===================================================================== */
 
   function drawQr(canvas, text) {
     if (typeof qrcode !== 'function') throw new Error('qr component missing');
+    lastQr = { canvas: canvas, text: text };
     var qr;
     try {
       qr = qrcode(0, 'M');
@@ -736,21 +1420,39 @@
   }
 
   async function applyAnswer(code) {
-    if (role !== 'host' || !pc || pc.remoteDescription) return;
-    setStatus(t('status.connecting'));
+    if (role !== 'host' || !pc || pc.remoteDescription || answering) return;
+    answering = true;
+    var peer = pc;
+    setStatus('status.connecting');
     try {
       var sdp = await unpack(code);
-      await pc.setRemoteDescription({ type: 'answer', sdp: sdp });
+      if (pc !== peer) return;
+      await peer.setRemoteDescription({ type: 'answer', sdp: sdp });
     } catch (error) {
-      banner(t('err.invalidAnswer'), true);
-      setStatus(t('status.waitingAnswer'), true);
+      if (pc !== peer) return;
+      banner(errorKey(error, 'err.invalidAnswer'), true);
+      setStatus('status.waitingAnswer', true);
+    } finally {
+      answering = false;
     }
   }
 
-  /* ---------------- compact SDP codec ---------------- */
+  /* =====================================================================
+   * 15. 配对码编解码（压缩 + 精简 SDP + 解压上限）
+   * ===================================================================== */
+
+  function compactSdp(sdp) {
+    return sdp.split(/\r?\n/).filter(function (line) {
+      if (!line) return false;
+      for (var i = 0; i < SDP_STRIP.length; i += 1) {
+        if (line.indexOf(SDP_STRIP[i]) === 0) return false;
+      }
+      return true;
+    }).join('\r\n') + '\r\n';
+  }
 
   async function pack(sdp) {
-    var raw = new TextEncoder().encode(sdp);
+    var raw = new TextEncoder().encode(compactSdp(sdp));
     if (typeof CompressionStream === 'function') {
       try {
         var stream = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));
@@ -758,26 +1460,55 @@
         if (compressed.byteLength + 1 < raw.byteLength) {
           return 'z' + b64url(compressed);
         }
-      } catch { /* fall through to raw */ }
+      } catch (error) { /* fall through to raw */ }
     }
     return 'r' + b64url(raw);
   }
 
+  function invalidCode() {
+    return namedError('err.invalidCode');
+  }
+
+  async function readLimited(stream, limit) {
+    var reader = stream.getReader();
+    var chunks = [];
+    var total = 0;
+    for (;;) {
+      var step = await reader.read();
+      if (step.done) break;
+      total += step.value.byteLength;
+      if (total > limit) {
+        try { await reader.cancel(); } catch (e) { /* ignore */ }
+        throw invalidCode();
+      }
+      chunks.push(step.value);
+    }
+    var out = new Uint8Array(total);
+    var off = 0;
+    chunks.forEach(function (chunk) { out.set(chunk, off); off += chunk.byteLength; });
+    return out;
+  }
+
   async function unpack(code) {
     code = String(code || '').replace(/\s+/g, '');
-    if (code.length < 2 || code.length > 20000) throw new Error('invalid code length');
+    if (code.length < 2 || code.length > CODE_MAX_CHARS) throw invalidCode();
     var prefix = code.charAt(0);
     var bytes = unb64(code.slice(1));
     var raw = bytes;
     if (prefix === 'z') {
-      if (typeof DecompressionStream !== 'function') throw new Error('decompression unsupported');
-      var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      raw = new Uint8Array(await new Response(stream).arrayBuffer());
+      if (typeof DecompressionStream !== 'function') throw invalidCode();
+      try {
+        var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        raw = await readLimited(stream, SDP_MAX_BYTES);
+      } catch (error) {
+        throw invalidCode();
+      }
     } else if (prefix !== 'r') {
-      throw new Error('invalid code format');
+      throw invalidCode();
     }
+    if (raw.byteLength > SDP_MAX_BYTES) throw invalidCode();
     var sdp = new TextDecoder().decode(raw);
-    if (sdp.indexOf('v=0') !== 0) throw new Error('not an sdp');
+    if (sdp.indexOf('v=0') !== 0 || sdp.indexOf('m=application') < 0) throw invalidCode();
     return sdp;
   }
 
@@ -791,7 +1522,7 @@
 
   function unb64(text) {
     var clean = String(text || '').replace(/\s+/g, '');
-    if (!/^[A-Za-z0-9_-]*$/.test(clean)) throw new Error('invalid code characters');
+    if (!/^[A-Za-z0-9_-]*$/.test(clean)) throw invalidCode();
     var b64 = clean.replace(/-/g, '+').replace(/_/g, '/');
     while (b64.length % 4) b64 += '=';
     var binary = atob(b64);
@@ -814,23 +1545,56 @@
     return null;
   }
 
-  function randomId() {
-    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-      return window.crypto.randomUUID();
-    }
-    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  /* =====================================================================
+   * 16. 摄像头扫码：BarcodeDetector 优先，jsQR 懒加载 + 取景框裁剪
+   * ===================================================================== */
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.onload = function () { script.remove(); resolve(); };
+      script.onerror = function () { script.remove(); reject(new Error('script load failed')); };
+      document.head.appendChild(script);
+    });
   }
 
-  /* ---------------- camera scanner ---------------- */
+  // 优先动态加载 ./lib/jsQR.js；离线单文件版本则从内嵌的 base64 装载
+  function ensureJsQR() {
+    if (typeof jsQR === 'function') return Promise.resolve();
+    if (scan.libPromise) return scan.libPromise;
+    var inline = document.getElementById('jsqr-src');
+    var task;
+    if (inline) {
+      task = Promise.resolve().then(function () {
+        var binary = atob(inline.textContent.replace(/\s+/g, ''));
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
+        return loadScript(url).then(function () { URL.revokeObjectURL(url); }, function (error) {
+          URL.revokeObjectURL(url);
+          throw error;
+        });
+      });
+    } else {
+      task = loadScript('./lib/jsQR.js');
+    }
+    scan.libPromise = task.catch(function (error) {
+      scan.libPromise = null;
+      throw error;
+    });
+    return scan.libPromise;
+  }
 
   async function openScanner() {
     if (!window.isSecureContext) {
-      banner(t('err.cameraSecure'), true);
+      banner('err.cameraSecure', true);
       openManual();
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      banner(t('err.cameraUnsupported'), true);
+      banner('err.cameraUnsupported', true);
       openManual();
       return;
     }
@@ -839,6 +1603,7 @@
     scan.active = true;
     scan.detector = null;
     scan.misses = 0;
+    scan.focused = document.activeElement;
     els.scanOverlay.hidden = false;
     els.scanTip.textContent = t('scan.opening');
 
@@ -864,7 +1629,7 @@
       scan.stream = stream;
       els.scanVideo.srcObject = stream;
       await els.scanVideo.play().catch(function () {});
-      els.scanTip.textContent = t('scan.tip');
+      if (!scan.active) return;
 
       try {
         if ('BarcodeDetector' in window) {
@@ -875,20 +1640,33 @@
             scan.detector = new BarcodeDetector({ formats: ['qr_code'] });
           }
         }
-      } catch {
+      } catch (error) {
         scan.detector = null;
       }
 
+      if (!scan.detector) {
+        try { await ensureJsQR(); } catch (error) { /* handled below */ }
+      }
+      if (!scan.active) return;
+      if (!scan.detector && typeof jsQR !== 'function') {
+        stopScanner();
+        banner('err.cameraOpen', true);
+        openManual();
+        return;
+      }
+
+      els.scanTip.textContent = t('scan.tip');
+      try { els.closeScan.focus(); } catch (e) { /* ignore */ }
       scan.last = 0;
       scanLoop();
     } catch (error) {
       stopScanner();
       var name = error && error.name;
-      var message = t('err.cameraOpen');
-      if (name === 'NotAllowedError') message = t('err.cameraPermission');
-      else if (name === 'NotFoundError') message = t('err.cameraNotFound');
-      else if (name === 'NotReadableError') message = t('err.cameraBusy');
-      banner(message, true);
+      var key = 'err.cameraOpen';
+      if (name === 'NotAllowedError') key = 'err.cameraPermission';
+      else if (name === 'NotFoundError') key = 'err.cameraNotFound';
+      else if (name === 'NotReadableError') key = 'err.cameraBusy';
+      banner(key, true);
       openManual();
     }
   }
@@ -896,7 +1674,7 @@
   async function scanLoop() {
     if (!scan.active) return;
     var now = performance.now();
-    if (els.scanVideo.readyState >= 2 && now - scan.last >= 100) {
+    if (els.scanVideo.readyState >= 2 && now - scan.last >= 150) {
       scan.last = now;
       var text = null;
       try {
@@ -904,49 +1682,71 @@
           var codes = await scan.detector.detect(els.scanVideo);
           if (codes && codes.length) text = codes[0].rawValue;
           else scan.misses += 1;
-        } else if (typeof jsQR === 'function' && els.scanVideo.videoWidth) {
-          var canvas = scan.canvas || document.createElement('canvas');
-          var scale = Math.min(1, 1280 / Math.max(els.scanVideo.videoWidth, els.scanVideo.videoHeight));
-          var width = Math.max(1, Math.round(els.scanVideo.videoWidth * scale));
-          var height = Math.max(1, Math.round(els.scanVideo.videoHeight * scale));
-          if (canvas.width !== width || canvas.height !== height) {
-            canvas.width = width;
-            canvas.height = height;
-            scan.canvas = canvas;
-            scan.ctx = canvas.getContext('2d', { willReadFrequently: true });
+        } else {
+          if (typeof jsQR !== 'function') {
+            if (!scan.loading) {
+              scan.loading = true;
+              ensureJsQR().catch(function () {}).then(function () { scan.loading = false; });
+            }
+          } else if (els.scanVideo.videoWidth) {
+            text = decodeWithJsQR();
           }
-          scan.ctx.drawImage(els.scanVideo, 0, 0, width, height);
-          var image = scan.ctx.getImageData(0, 0, width, height);
-          var result = jsQR(image.data, width, height, { inversionAttempts: 'dontInvert' });
-          if (result && result.data) text = result.data;
         }
-      } catch {
+      } catch (error) {
         scan.detector = null;
       }
 
       if (!scan.active) return;
-      if (text) {
-        var found = parseScan(text);
-        if (!found) {
-          els.scanTip.textContent = t('scan.notRecognized');
-        } else if (found.type === 'offer') {
-          if (role === 'host') {
-            stopScanner();
-            switchToGuest(found.code);
-            return;
-          }
-          els.scanTip.textContent = t('scan.alreadyGuest');
-        } else {
-          if (role === 'host') {
-            stopScanner();
-            applyAnswer(found.code);
-            return;
-          }
-          els.scanTip.textContent = t('scan.answerTip');
-        }
-      }
+      if (text) handleScanText(text);
     }
     if (scan.active) scan.raf = requestAnimationFrame(scanLoop);
+  }
+
+  // 取景框是正方形：只解码画面中心的正方形区域，并缩到 ≤640px
+  function decodeWithJsQR() {
+    var video = els.scanVideo;
+    var vw = video.videoWidth;
+    var vh = video.videoHeight;
+    var side = Math.min(vw, vh);
+    if (!side) return null;
+    var sx = (vw - side) / 2;
+    var sy = (vh - side) / 2;
+    var size = Math.max(1, Math.min(640, Math.round(side)));
+
+    var canvas = scan.canvas || document.createElement('canvas');
+    if (canvas.width !== size || canvas.height !== size) {
+      canvas.width = size;
+      canvas.height = size;
+      scan.canvas = canvas;
+      scan.ctx = canvas.getContext('2d', { willReadFrequently: true });
+    }
+    scan.ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+    var image = scan.ctx.getImageData(0, 0, size, size);
+    var result = jsQR(image.data, size, size, { inversionAttempts: 'dontInvert' });
+    return result && result.data ? result.data : null;
+  }
+
+  function handleScanText(text) {
+    var found = parseScan(text);
+    if (!found) {
+      els.scanTip.textContent = t('scan.notRecognized');
+      return;
+    }
+    if (found.type === 'offer') {
+      if (role === 'host') {
+        stopScanner();
+        switchToGuest(found.code);
+        return;
+      }
+      els.scanTip.textContent = t('scan.alreadyGuest');
+    } else {
+      if (role === 'host') {
+        stopScanner();
+        applyAnswer(found.code);
+        return;
+      }
+      els.scanTip.textContent = t('scan.answerTip');
+    }
   }
 
   function stopScanner() {
@@ -957,25 +1757,33 @@
     }
     if (scan.stream) {
       scan.stream.getTracks().forEach(function (track) {
-        try { track.stop(); } catch { /* ignore */ }
+        try { track.stop(); } catch (e) { /* ignore */ }
       });
       scan.stream = null;
     }
     if (els.scanVideo) els.scanVideo.srcObject = null;
     if (els.scanOverlay) els.scanOverlay.hidden = true;
+    if (scan.focused && typeof scan.focused.focus === 'function' && scan.focused.isConnected) {
+      try { scan.focused.focus(); } catch (e) { /* ignore */ }
+    }
+    scan.focused = null;
+  }
+
+  function syncManualLabel() {
+    var open = !els.manualPanel.hidden;
+    els.manualBtn.textContent = t(open ? 'manual.collapse' : 'manual.expand');
+    els.manualBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
   function openManual() {
     els.manualPanel.hidden = false;
-    els.manualBtn.textContent = t('manual.collapse');
-    els.manualBtn.setAttribute('aria-expanded', 'true');
+    syncManualLabel();
     els.manualPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function closeManual() {
     els.manualPanel.hidden = true;
-    els.manualBtn.textContent = t('manual.expand');
-    els.manualBtn.setAttribute('aria-expanded', 'false');
+    syncManualLabel();
   }
 
   function toggleManual() {
@@ -983,20 +1791,30 @@
     else closeManual();
   }
 
-  /* ---------------- events ---------------- */
+  /* =====================================================================
+   * 17. 事件绑定
+   * ===================================================================== */
 
   function bind() {
     els.resetBtn.addEventListener('click', function () { location.href = base; });
+
     els.langSelect.addEventListener('change', function () {
-      try { localStorage.setItem('hydrop.lang', this.value); } catch { /* ignore */ }
-      location.reload();
+      applyLanguage(this.value);
+      refreshUiText();
     });
+
     els.scanBtn.addEventListener('click', openScanner);
     els.noCameraBtn.addEventListener('click', openManual);
     els.manualBtn.addEventListener('click', toggleManual);
     els.closeScan.addEventListener('click', stopScanner);
     els.scanOverlay.addEventListener('click', function (event) {
       if (event.target === els.scanOverlay) stopScanner();
+    });
+    els.scanOverlay.addEventListener('keydown', function (event) {
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        els.closeScan.focus();
+      }
     });
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && !els.scanOverlay.hidden) stopScanner();
@@ -1013,7 +1831,7 @@
     els.joinOfferBtn.addEventListener('click', function () {
       var found = parseScan(els.joinOffer.value);
       if (!found || found.type !== 'offer') {
-        banner(t('err.pasteInvite'), true);
+        banner('err.pasteInvite', true);
         return;
       }
       els.joinOffer.value = '';
@@ -1023,7 +1841,7 @@
     els.connectBtn.addEventListener('click', function () {
       var found = parseScan(els.pasteAnswer.value);
       if (!found || found.type === 'offer') {
-        banner(t('err.pasteAnswer'), true);
+        banner('err.pasteAnswer', true);
         return;
       }
       applyAnswer(found.code);
@@ -1053,6 +1871,30 @@
     });
     window.addEventListener('dragover', function (event) { event.preventDefault(); });
     window.addEventListener('drop', function (event) { event.preventDefault(); });
+
+    if (els.recvDirBtn) els.recvDirBtn.addEventListener('click', chooseRecvDir);
+    if (els.clearDoneBtn) els.clearDoneBtn.addEventListener('click', clearDone);
+
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (!lastQr.text) return;
+        try { drawQr(lastQr.canvas, lastQr.text); } catch (error) { /* ignore */ }
+      }, QR_REDRAW_DELAY);
+    });
+
+    window.addEventListener('beforeunload', function (event) {
+      if (!hasActiveWork()) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+  }
+
+  function hasActiveWork() {
+    if (active) return true;
+    if (queue.length) return true;
+    if (incoming && incoming.received < incoming.size) return true;
+    return false;
   }
 
   async function copyFrom(element, button) {
@@ -1068,8 +1910,8 @@
       var old = button.textContent;
       button.textContent = t('copied');
       setTimeout(function () { button.textContent = old; }, 1200);
-    } catch {
-      banner(t('err.copy'), true);
+    } catch (error) {
+      banner('err.copy', true);
     }
   }
 })();

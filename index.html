@@ -3,10 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f4f6fa">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6fa">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1220">
+<meta name="description" content="HYDROP 是一个纯静态、无需服务器的局域网文件直传工具：两台设备互扫二维码，通过 WebRTC 点对点传输文件，数据不经过服务器。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HYDROP · 局域网文件直传">
+<meta property="og:description" content="纯静态、无需服务器的局域网文件直传工具。互扫二维码，WebRTC 点对点直传。">
+<meta property="og:image" content="./icon-512.png">
+<meta name="twitter:card" content="summary">
 <meta name="author" content="HuaYuanNET">
 <title>HYDROP · 局域网文件直传</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='700' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -35,7 +44,7 @@
 </header>
 
 <main class="page">
-  <div id="banner" class="banner" hidden></div>
+  <div id="banner" class="banner" role="alert" hidden></div>
 
   <section id="pair" class="card">
     <div class="intro">
@@ -44,7 +53,7 @@
     </div>
 
     <div class="meta">
-      <p id="status" class="status" data-i18n="status.hostGenerating">你是发起方，正在生成邀请码…</p>
+      <p id="status" class="status" role="status" aria-live="polite" data-i18n="status.hostGenerating">你是发起方，正在生成邀请码…</p>
       <span id="roleBadge" class="role host" data-i18n="role.host">发起方</span>
     </div>
 
@@ -52,7 +61,7 @@
       <section class="qr-panel" aria-labelledby="qrLabel">
         <div class="step"><span>1</span><h2 id="qrLabel" data-i18n="qr.hostLabel">邀请码 · 发起方</h2></div>
         <div id="qrFrame" class="qr-frame host">
-          <canvas id="qrCanvas" data-i18n-aria-label="qr.alt" aria-label="配对二维码"></canvas>
+          <canvas id="qrCanvas" role="img" data-i18n-aria-label="qr.alt" aria-label="配对二维码"></canvas>
         </div>
         <p id="qrNote" class="hint" data-i18n="qr.hostNote">让对方扫描此邀请码；对方扫到后会切换为加入方。</p>
       </section>
@@ -86,8 +95,16 @@
       <span data-i18n="transfer.drop">或把文件拖到这里</span>
     </div>
 
+    <div id="transferTools" class="transfer-tools" hidden>
+      <button id="recvDirBtn" class="mini" type="button">流式保存到文件夹（可选）</button>
+      <span id="recvDirHint" class="hint" data-i18n="recvDir.hint">选择文件夹后，收到的文件会直接写入磁盘，不占用内存；不选择则收完后由浏览器下载。</span>
+    </div>
+
     <ul id="list" class="list"></ul>
-    <p class="hint" data-i18n="transfer.note">接收端会把文件缓存在内存后自动下载；单文件建议小于 1 GB。</p>
+    <div class="list-tools">
+      <button id="clearDoneBtn" class="mini" type="button" data-i18n="item.clearDone" hidden>清空已完成</button>
+    </div>
+    <p class="hint" data-i18n="transfer.note">不选文件夹时，接收端会先在内存中缓存，收完后自动下载；单文件上限随设备内存自动调整。</p>
   </section>
 
   <section class="utility" data-i18n-aria-label="manual.title" aria-label="手动配对">
@@ -139,14 +156,13 @@
   </section>
 </main>
 
-<div id="scanOverlay" class="overlay" hidden>
+<div id="scanOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="scanTip" hidden>
   <video id="scanVideo" playsinline muted autoplay></video>
   <div class="scan-target" aria-hidden="true"></div>
   <p id="scanTip" class="scan-tip" data-i18n="scan.tip">扫描对方的回码或邀请码</p>
   <button id="closeScan" class="close" type="button" data-i18n-aria-label="scan.close" aria-label="关闭摄像头">×</button>
 </div>
 
-<script src="./lib/jsQR.js"></script>
 <script src="./lib/qrcode.js"></script>
 <script src="./i18n.js"></script>
 <script src="./app.js"></script>
