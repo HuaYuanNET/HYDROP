@@ -4,7 +4,7 @@
 
 HYDROP is a fully static, serverless LAN file-transfer tool. Two devices pair by scanning QR codes and connect directly over WebRTC. Files travel between the devices and never pass through a server. No backend, no signaling server, no installation.
 
-The UI supports six languages: 中文, English, Français, Русский, Español, العربية (switch in the header; changing the language reloads the page).
+The UI supports six languages: 中文, English, Français, Русский, Español, العربية (switch in the header; it applies instantly without reloading or dropping the connection).
 
 ## Deploy
 
@@ -41,9 +41,12 @@ This path also works on plain HTTP LAN pages, where the camera is unavailable bu
 
 ## Transfer notes
 
-- Multiple files are queued and sent one by one. Browsers may block repeated automatic downloads; allow downloads or send fewer files at a time.
-- The receiver buffers the file in memory and downloads it when complete. Keep files under 1 GB.
+- Multiple files are queued and sent one by one; they appear in the list immediately (“Queued”). Browsers may block repeated automatic downloads; allow downloads or send fewer files at a time.
+- By default the receiver buffers a file in memory and downloads it when complete (the per-file limit adapts to device memory: 1 GB / 512 MB / 256 MB). On desktop Chromium, pick “Stream to a folder” to write chunks straight to disk instead of filling memory; duplicate names are numbered automatically.
+- Each item can be cancelled or retried (reusing the same file) and finished items can be cleared; the progress line shows speed and ETA.
 - Interrupted transfers cannot be resumed.
+- A short connection drop gets a ~4 s grace period; if it recovers, queued files continue without pairing again. If it fails, tap “Start over”.
+- The receiver verifies a CRC32 checksum at the end; a mismatch fails the item with a clear message.
 - LAN-only by default: no STUN/TURN. Different networks, AP isolation, or VPNs may prevent a direct connection.
 - Camera scanning requires HTTPS or localhost; this is a browser security restriction.
 - Scanning an invite automatically switches the scanner to guest instead of treating it as an error.
@@ -56,20 +59,35 @@ index.html
 app.js
 i18n.js
 style.css
+sw.js
+manifest.webmanifest
+icon-192.png / icon-512.png / icon-maskable-512.png
 lib/jsQR.js
 lib/qrcode.js
 LICENSES/
 LICENSE
 THIRD_PARTY.md
-README.md / README.en.md / README.fr.md / README.ru.md / README.es.md / README.ar.md
+README.md
 ```
+
+## Security model
+
+- The pairing code is the credential: anyone who has the invite or answer can start or complete a connection. There is no user authentication, so only hand codes to devices you trust.
+- Connections use WebRTC's built-in DTLS encryption; the DTLS fingerprint inside the code pins which peer you are talking to. After connecting, data flows directly between the two devices and never through a server.
+- Pairing codes live in the URL fragment and are never sent to the hosting server. However, Firefox/Safari candidates may reveal your LAN IP, so sharing the link in a public chat leaks it (Chrome hides it behind mDNS names).
+- Incoming file names are sanitized (illegal characters, Windows reserved names, over-long names), but still decide for yourself whether to open a file from a stranger.
+
+## Offline and PWA
+
+- After the first HTTPS visit, a Service Worker caches the assets so the page still opens without network; it can also be installed as a PWA.
+- After updating the page assets, bump `VERSION` in `sw.js`; clients switch to the new cache on their next visit.
 
 ## Third-party components
 
 - **jsQR 1.4.0**, Apache-2.0, https://github.com/cozmo/jsQR
 - **qrcode-generator 2.0.4**, MIT, https://github.com/kazuhikoarase/qrcode-generator
 
-Both libraries are unmodified; full license texts are in `LICENSES/`. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+Both libraries keep their original logic; they are minified with terser (comments stripped, identifiers mangled) and the upstream sources are linked above. Full license texts are in `LICENSES/`. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
 
 ## License
 

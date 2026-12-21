@@ -4,7 +4,7 @@
 
 HYDROP est un outil de transfert de fichiers en réseau local, entièrement statique et sans serveur. Deux appareils s'appairent en scannant des QR codes et se connectent directement via WebRTC. Les fichiers ne passent jamais par un serveur. Aucun backend, aucun serveur de signalisation, aucune installation.
 
-L'interface est disponible en six langues : 中文, English, Français, Русский, Español, العربية (sélecteur dans l'en-tête ; changer de langue recharge la page).
+L'interface est disponible en six langues : 中文, English, Français, Русский, Español, العربية (sélecteur dans l'en-tête ; le changement s'applique immédiatement, sans recharger la page ni couper la connexion).
 
 ## Déploiement
 
@@ -41,9 +41,12 @@ Ce mode fonctionne aussi en HTTP simple sur le réseau local (caméra indisponib
 
 ## Transfert
 
-- Les fichiers sont envoyés un par un. Le navigateur peut bloquer les téléchargements automatiques répétés ; autorisez-les ou envoyez moins de fichiers à la fois.
-- Le destinataire garde le fichier en mémoire puis le télécharge à la fin. Gardez des fichiers de moins de 1 Go.
+- Les fichiers sont envoyés un par un et apparaissent immédiatement dans la liste (« En attente »). Le navigateur peut bloquer les téléchargements automatiques répétés ; autorisez-les ou envoyez moins de fichiers à la fois.
+- Par défaut, le destinataire garde le fichier en mémoire puis le télécharge à la fin (la limite par fichier s'adapte à la mémoire de l'appareil : 1 Go / 512 Mo / 256 Mo). Sur Chromium pour ordinateur, « Écrire directement dans un dossier » écrit les morceaux au fil de l'eau sans occuper la mémoire ; les noms en double sont numérotés automatiquement.
+- Chaque fichier peut être annulé ou réessayé (en réutilisant le même fichier) et les fichiers terminés peuvent être effacés ; la ligne de progression indique la vitesse et le temps restant.
 - La reprise après interruption n'est pas prise en charge.
+- Une coupure brève bénéficie d'un délai de grâce d'environ 4 s ; si la connexion revient, les fichiers en attente repartent sans nouvel appairage. Sinon, touchez « Recommencer ».
+- Le destinataire vérifie une somme de contrôle CRC32 à la fin ; en cas d'écart, le fichier est marqué en échec avec un message clair.
 - Réseau local uniquement par défaut : pas de STUN/TURN. Un autre réseau, l'isolation AP ou un VPN peuvent empêcher la connexion directe.
 - La caméra nécessite HTTPS ou localhost (restriction du navigateur).
 - Scanner une invitation bascule automatiquement en invité.
@@ -56,20 +59,35 @@ index.html
 app.js
 i18n.js
 style.css
+sw.js
+manifest.webmanifest
+icon-192.png / icon-512.png / icon-maskable-512.png
 lib/jsQR.js
 lib/qrcode.js
 LICENSES/
 LICENSE
 THIRD_PARTY.md
-README.md / README.en.md / README.fr.md / README.ru.md / README.es.md / README.ar.md
+README.md
 ```
+
+## Modèle de sécurité
+
+- Le code d'appairage fait office d'identifiant : quiconque possède l'invitation ou la réponse peut initier ou terminer une connexion. La page n'authentifie pas les utilisateurs ; ne transmettez les codes qu'à des appareils de confiance.
+- La connexion utilise le chiffrement DTLS intégré à WebRTC ; l'empreinte DTLS contenue dans le code détermine le pair auquel vous vous connectez. Une fois connectés, les données passent directement entre les deux appareils, sans serveur.
+- Les codes d'appairage restent dans le fragment d'URL et ne sont jamais envoyés au serveur d'hébergement. En revanche, les candidats de Firefox/Safari peuvent révéler votre IP locale : partager le lien dans une discussion publique l'expose (Chrome la masque derrière des noms mDNS).
+- Les noms de fichiers reçus sont nettoyés (caractères interdits, noms réservés de Windows, noms trop longs), mais vérifiez quand même avant d'ouvrir un fichier venant d'un inconnu.
+
+## Hors ligne et PWA
+
+- Après la première visite en HTTPS, un Service Worker met les ressources en cache : la page s'ouvre encore sans réseau et peut être installée comme PWA.
+- Après avoir mis à jour les ressources, incrémentez `VERSION` dans `sw.js` ; les clients passeront au nouveau cache à leur prochaine visite.
 
 ## Composants tiers
 
 - **jsQR 1.4.0**, Apache-2.0, https://github.com/cozmo/jsQR
 - **qrcode-generator 2.0.4**, MIT, https://github.com/kazuhikoarase/qrcode-generator
 
-Les deux bibliothèques sont inchangées ; les licences complètes sont dans `LICENSES/`. QR Code est une marque déposée de DENSO WAVE INCORPORATED.
+Les deux bibliothèques conservent leur logique d'origine ; elles sont minifiées avec terser (commentaires retirés, identifiants raccourcis) et les sources amont sont liées ci-dessus. Les licences complètes sont dans `LICENSES/`. QR Code est une marque déposée de DENSO WAVE INCORPORATED.
 
 ## Licence
 
